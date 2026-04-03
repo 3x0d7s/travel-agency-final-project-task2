@@ -1,4 +1,4 @@
-package com.epam.finaltask.service;
+package com.epam.finaltask.service.jwt;
 
 import com.epam.finaltask.config.JwtTokenConfig;
 import io.jsonwebtoken.Claims;
@@ -10,10 +10,9 @@ import org.springframework.security.core.Authentication;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.UUID;
 
 @RequiredArgsConstructor
-public class JwtTokenService {
+public class JwtTokenServiceImpl implements JwtTokenService{
     private final JwtTokenConfig jwtProperties;
 
     public String generateToken(Authentication authentication) {
