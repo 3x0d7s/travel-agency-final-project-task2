@@ -7,11 +7,13 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
 
 @RequiredArgsConstructor
+@Service
 public class JwtTokenServiceImpl implements JwtTokenService{
     private final JwtTokenConfig jwtProperties;
 
