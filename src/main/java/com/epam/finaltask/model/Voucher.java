@@ -10,10 +10,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Getter
+@Setter
 @Entity
 @Table(name="vouchers")
 public class Voucher {
@@ -53,10 +57,10 @@ public class Voucher {
     private LocalDate evictionDate;
 
     @ManyToOne
-    @JoinColumn(name="user")
+    @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(name="is_hot")
+    @Column(name="is_hot", nullable = false)
     private boolean isHot;
 
 }
