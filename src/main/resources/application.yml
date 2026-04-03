@@ -1,0 +1,26 @@
+server:
+  port=8080
+
+spring:
+  datasource:
+    url: ${POSTGRESQL_DB_URL}
+    username: ${POSTGRESQL_DB_USERNAME}
+    password: ${POSTGRESQL_DB_PASSWORD}
+  jpa:
+    show-sql: true
+    hibernate.ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    default-schema: public
+    table: flyway_schema_history
+    locations: classpath:db/migrations
+#  security:
+#    enabled=true
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET_KEY}
+      expiration: ${JWT_TOKEN_EPXIRATION_DATE}
+      refresh-token.expiration: ${JWT_REFRESH_EPXIRATION_DATE}
