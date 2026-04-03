@@ -18,6 +18,12 @@ spring:
 #  security:
 #    enabled=true
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+  api-docs:
+    path: /api-docs
+
 application:
   security:
     jwt:
