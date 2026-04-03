@@ -11,6 +11,6 @@ create table "vouchers" (
                             eviction_date      date                       ,
                             is_hot             boolean                    ,
                             primary key (id)                              ,
-                            "user"            uuid               not null,
+                            "user"            uuid                not null,
                             constraint user_fk FOREIGN KEY("user") REFERENCES users (id) ON DELETE NO ACTION
 );

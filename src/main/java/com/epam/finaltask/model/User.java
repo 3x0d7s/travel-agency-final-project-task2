@@ -20,7 +20,7 @@ public class User {
 	@Column(nullable = false)
     private String username;
 
-	@Column(nullable = false)
+	@Column
     private String password;
 
 	@Enumerated(EnumType.STRING)
@@ -37,7 +37,8 @@ public class User {
 	@Column(name="phone_number")
     private String phoneNumber;
 
-//    private BigDecimal balance;
+	@Column
+    private BigDecimal balance;
 
 	@Column(name="account_status")
     private boolean active;

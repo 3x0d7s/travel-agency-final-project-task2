@@ -1,0 +1,1 @@
+alter table "users" add balance decimal not null default 0;
