@@ -1,8 +1,8 @@
-package com.epam.finaltask.service;
+package com.epam.finaltask.service.voucher;
 
 import java.util.List;
 
-import com.epam.finaltask.dto.VoucherDTO;
+import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
 
