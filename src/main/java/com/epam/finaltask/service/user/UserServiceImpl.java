@@ -1,5 +1,6 @@
 package com.epam.finaltask.service.user;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.epam.finaltask.dto.user.CreateUserDTO;
@@ -39,6 +40,9 @@ public class UserServiceImpl implements UserService {
 		if (userRepository.existsByUsername(createUser.getUsername())) {
 			throw new CreateUserException("User with this username already exists.");
 		}
+		if (userRepository.existsByEmail(createUser.getEmail())) {
+			throw new CreateUserException("User with this email already exists.");
+		}
 
 		User user = userMapper.toUser(createUser);
 		user.setPassword(passwordEncoder.encode(createUser.getPassword()));
@@ -57,7 +61,7 @@ public class UserServiceImpl implements UserService {
 			user.setPhoneNumber(userDTO.getPhoneNumber());
 		}
 		if (userDTO.getBalance() != null) {
-			user.setBalance(java.math.BigDecimal.valueOf(userDTO.getBalance()));
+			user.setBalance(BigDecimal.valueOf(userDTO.getBalance()));
 		}
 
 		User updated = userRepository.save(user);
@@ -79,8 +83,7 @@ public class UserServiceImpl implements UserService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
 
-		User mappedUser = userMapper.toUser(userDTO);
-		user.setActive(mappedUser != null ? mappedUser.isActive() : userDTO.isActive());
+//		user.setActive(mappedUser != null ? mappedUser.isActive() : userDTO.isActive());
 		User saved = userRepository.save(user);
 		return userMapper.toUserDTO(saved);
 	}
