@@ -1,4 +1,4 @@
-package com.epam.finaltask.exception;
+package com.epam.finaltask.exceptionHandler;
 
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
