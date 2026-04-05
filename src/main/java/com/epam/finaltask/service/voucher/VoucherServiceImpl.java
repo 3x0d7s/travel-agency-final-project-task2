@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +56,7 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public VoucherDTO create(VoucherDTO voucherDTO) {
         Voucher voucher = voucherMapper.toVoucher(voucherDTO);
         validateDates(voucher);
@@ -72,6 +74,7 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'ADMIN')")
     public VoucherDTO order(String id, String userId) {
         Voucher voucher = findVoucher(id);
         User user = findUser(UUID.fromString(userId));
@@ -90,6 +93,7 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public VoucherDTO update(String id, VoucherDTO voucherDTO) {
         Voucher existing = findVoucher(id);
         Voucher updates = voucherMapper.toVoucher(voucherDTO);
@@ -136,6 +140,7 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public void delete(String voucherId) {
         Voucher voucher = findVoucher(voucherId);
         voucherRepository.delete(voucher);
@@ -143,9 +148,29 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     public VoucherDTO changeHotStatus(String id, VoucherDTO voucherDTO) {
         Voucher voucher = findVoucher(id);
         voucher.setHot(Boolean.TRUE.equals(voucherDTO.getIsHot()));
+        Voucher savedVoucher = voucherRepository.save(voucher);
+        return voucherMapper.toVoucherDTO(savedVoucher);
+    }
+
+    @Transactional
+    @Override
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    public VoucherDTO changeStatus(String id, VoucherStatus status) {
+        Voucher voucher = findVoucher(id);
+        VoucherStatus currentStatus = voucher.getStatus();
+        boolean validTransition = currentStatus == VoucherStatus.REGISTERED
+                && (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED);
+        if (!validTransition && status != currentStatus) {
+            throw new IllegalArgumentException(
+                    "Invalid transition. Manager can only change REGISTERED to PAID or CANCELED."
+            );
+        }
+
+        voucher.setStatus(status);
         Voucher savedVoucher = voucherRepository.save(voucher);
         return voucherMapper.toVoucherDTO(savedVoucher);
     }

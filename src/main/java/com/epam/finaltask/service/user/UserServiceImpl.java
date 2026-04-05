@@ -12,6 +12,7 @@ import com.epam.finaltask.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,6 +81,7 @@ public class UserServiceImpl implements UserService {
 
 	@Transactional
 	@Override
+	@PreAuthorize("hasRole('ADMIN')")
 	public UserDTO changeAccountStatus(UserDTO userDTO) {
 		UUID userId = UUID.fromString(userDTO.getId());
 		User user = userRepository.findById(userId)
@@ -99,6 +101,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	@PreAuthorize("hasRole('ADMIN')")
 	public Page<UserDTO> findAll(Pageable pageable) {
 		return userRepository.findAll(pageable)
 				.map(userMapper::toUserDTO);
