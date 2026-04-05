@@ -30,6 +30,8 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureDataJpa;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
@@ -68,7 +70,8 @@ public class VoucherRestControllerTest {
     @WithMockUser
     void findAll_Successfully() throws Exception {
         List<VoucherDTO> voucherDTOList = new ArrayList<>();
-        when(voucherService.findAll()).thenReturn(voucherDTOList);
+        when(voucherService.findAll(any(), any(), any(), any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(voucherDTOList));
         MvcResult result = mockMvc.perform(get("/api/vouchers"))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -118,7 +121,6 @@ public class VoucherRestControllerTest {
         voucherDTO.setUserId(UUID.randomUUID());
         voucherDTO.setIsHot(false);
 
-        String expectedStatusCode = "OK";
         String expectedMessage = "Voucher is successfully created";
 
         when(voucherService.create(any(VoucherDTO.class))).thenReturn(voucherDTO);
@@ -129,7 +131,7 @@ public class VoucherRestControllerTest {
                 .andDo(print())
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.statusCode").value(expectedStatusCode))
+                .andExpect(jsonPath("$.statusCode").value("CREATED"))
                 .andExpect(jsonPath("$.statusMessage").value(expectedMessage));
     }
 
