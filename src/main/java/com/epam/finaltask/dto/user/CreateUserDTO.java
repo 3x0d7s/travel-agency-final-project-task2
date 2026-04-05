@@ -15,41 +15,41 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateUserDTO {
-    @NotBlank(message = "First name is required.")
-    @Size(max = 100, message = "First name must be at most 100 characters.")
+    @NotBlank(message = "{validation.user.firstName.required}")
+    @Size(max = 100, message = "{validation.user.firstName.size}")
     private String firstname;
 
-    @NotBlank(message = "Last name is required.")
-    @Size(max = 100, message = "Last name must be at most 100 characters.")
+    @NotBlank(message = "{validation.user.lastName.required}")
+    @Size(max = 100, message = "{validation.user.lastName.size}")
     private String lastname;
 
-    @NotBlank(message = "Username is required.")
-    @Size(min = 3, max = 100, message = "Username must be between 3 and 100 characters.")
+    @NotBlank(message = "{validation.user.username.required}")
+    @Size(min = 3, max = 100, message = "{validation.user.username.size}")
     private String username;
 
-    @NotBlank(message = "Email is required.")
-    @Email(message = "Email is invalid.")
-    @Size(max = 255, message = "Email must be at most 255 characters.")
+    @NotBlank(message = "{validation.user.email.required}")
+    @Email(message = "{validation.user.email.invalid}")
+    @Size(max = 255, message = "{validation.user.email.size}")
     private String email;
 
-    @NotBlank(message = "Password is required.")
-    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters.")
+    @NotBlank(message = "{validation.user.password.required}")
+    @Size(min = 8, max = 100, message = "{validation.user.password.size}")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,100}$",
-            message = "Password must contain upper/lower case letters, a digit, and a special character."
+            message = "{validation.user.password.pattern}"
     )
     private String password;
 
-    @NotBlank(message = "Repeat password is required.")
+    @NotBlank(message = "{validation.user.repeatPassword.required}")
     private String repeatPassword;
 
     @Pattern(
             regexp = "^$|^\\+?[0-9\\-()\\s]{7,20}$",
-            message = "Phone number format is invalid."
+            message = "{validation.user.phoneNumber.pattern}"
     )
     private String phoneNumber;
 
-    @AssertTrue(message = "Password and repeat password must match.")
+    @AssertTrue(message = "{validation.user.passwordMatch}")
     public boolean isPasswordMatch() {
         if (password == null || repeatPassword == null) {
             return false;

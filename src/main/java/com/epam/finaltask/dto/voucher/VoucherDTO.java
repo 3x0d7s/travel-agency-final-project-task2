@@ -18,34 +18,34 @@ import java.util.UUID;
 public class VoucherDTO {
     private String id;
 
-    @NotBlank(message = "Title is required.")
-    @Size(max = 255, message = "Title must be at most 255 characters.")
+    @NotBlank(message = "{validation.voucher.title.required}")
+    @Size(max = 255, message = "{validation.voucher.title.size}")
     private String title;
 
-    @Size(max = 1000, message = "Description must be at most 1000 characters.")
+    @Size(max = 1000, message = "{validation.voucher.description.size}")
     private String description;
 
-    @NotNull(message = "Price is required.")
-    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be greater than or equal to 0.")
+    @NotNull(message = "{validation.voucher.price.required}")
+    @DecimalMin(value = "0.0", inclusive = true, message = "{validation.voucher.price.min}")
     private Double price;
 
-    @NotBlank(message = "Tour type is required.")
+    @NotBlank(message = "{validation.voucher.tourType.required}")
     private String tourType;
 
-    @NotBlank(message = "Transfer type is required.")
+    @NotBlank(message = "{validation.voucher.transferType.required}")
     private String transferType;
 
-    @NotBlank(message = "Hotel type is required.")
+    @NotBlank(message = "{validation.voucher.hotelType.required}")
     private String hotelType;
 
-    @NotBlank(message = "Status is required.")
+    @NotBlank(message = "{validation.voucher.status.required}")
     private String status;
     private LocalDate arrivalDate;
     private LocalDate evictionDate;
     private UUID userId;
     private Boolean isHot;
 
-    @AssertTrue(message = "Eviction date must be after or equal to arrival date.")
+    @AssertTrue(message = "{validation.voucher.dateRange}")
     public boolean isDateRangeValid() {
         if (arrivalDate == null || evictionDate == null) {
             return true;
