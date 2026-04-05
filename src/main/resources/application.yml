@@ -1,22 +1,26 @@
 server:
-  port=8080
+  port: 8080
 
 spring:
+  profiles:
+    active: db-auth
   datasource:
     url: ${POSTGRESQL_DB_URL}
     username: ${POSTGRESQL_DB_USERNAME}
     password: ${POSTGRESQL_DB_PASSWORD}
   jpa:
     show-sql: true
-    hibernate.ddl-auto: validate
+    hibernate:
+      ddl-auto: validate
   flyway:
     enabled: true
     baseline-on-migrate: true
     default-schema: public
     table: flyway_schema_history
     locations: classpath:db/migrations
-#  security:
-#    enabled=true
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
 
 springdoc:
   swagger-ui:
@@ -28,5 +32,6 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
-      expiration: ${JWT_TOKEN_EPXIRATION_DATE}
-      refresh-token.expiration: ${JWT_REFRESH_EPXIRATION_DATE}
+      expiration: ${JWT_TOKEN_EXPIRATION_DATE}
+      refresh-token:
+        expiration: ${JWT_REFRESH_EXPIRATION_DATE}
