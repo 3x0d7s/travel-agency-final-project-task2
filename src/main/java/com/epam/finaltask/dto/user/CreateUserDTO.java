@@ -34,6 +34,10 @@ public class CreateUserDTO {
 
     @NotBlank(message = "Password is required.")
     @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters.")
+    @Pattern(
+            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,100}$",
+            message = "Password must contain upper/lower case letters, a digit, and a special character."
+    )
     private String password;
 
     @NotBlank(message = "Repeat password is required.")
