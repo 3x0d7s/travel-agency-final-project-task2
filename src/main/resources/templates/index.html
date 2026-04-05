@@ -1,37 +1,49 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Travel Agency</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-</head>
+<head th:replace="~{fragments/layout :: head('Travel Agency Home')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">Travel Agency</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/vouchers}">Catalog</a>
-                </li>
-            </ul>
-            <nav class="navbar navbar-light bg-light">
-                <form class="container-fluid justify-content-start">
-                    <a th:href="@{/auth/sign-in}" class="btn btn-outline-success me-2">Sign in</a>
-                    <a th:href="@{/auth/sign-up}" class="btn btn-sm btn-outline-secondary">Sign up</a>
-                </form>
-            </nav>
+<main class="container py-5">
+    <div class="p-5 mb-4 bg-light rounded-3 border">
+        <h1 class="display-6">Plan your next trip with confidence</h1>
+        <p class="lead mb-4">
+            Browse hot tours, filter by preferences, and manage bookings with dedicated areas for users, managers, and admins.
+        </p>
+        <div class="d-flex gap-2">
+            <a th:href="@{/vouchers}" class="btn btn-primary">Explore catalog</a>
+            <a th:href="@{/auth/sign-up}" class="btn btn-outline-secondary">Create account</a>
         </div>
     </div>
-</nav>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">For Travelers</h5>
+                    <p class="card-text">Find tours by type, hotel, transfer, and price. Order tours directly from the catalog.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">For Managers</h5>
+                    <p class="card-text">Mark tours as hot and control booking status transitions.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">For Admins</h5>
+                    <p class="card-text">Manage vouchers and users, including block and unblock actions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>
