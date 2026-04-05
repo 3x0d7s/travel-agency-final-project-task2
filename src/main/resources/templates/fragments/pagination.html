@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="pager(basePath, currentPage, totalPages, pageSize, totalElements, tourType, transferType, hotelType, maxPrice)">
+    <nav th:if="${totalPages > 1}" aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${currentPage - 1}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}">
+                    &laquo; Prev
+                </a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${i}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${currentPage + 1}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}">
+                    Next &raquo;
+                </a>
+            </li>
+        </ul>
+        <p class="text-center text-muted small">
+            Page <span th:text="${currentPage + 1}">1</span>
+            of <span th:text="${totalPages}">1</span>
+            (<span th:text="${totalElements}">0</span> total)
+        </p>
+    </nav>
+</th:block>
+</body>
+</html>

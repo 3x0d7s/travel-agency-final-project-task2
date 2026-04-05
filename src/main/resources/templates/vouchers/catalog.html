@@ -100,40 +100,7 @@
         </table>
     </div>
 
-    <!-- Pagination controls -->
-    <nav th:if="${totalPages > 1}" aria-label="Voucher catalog pagination">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/vouchers(page=${currentPage - 1}, size=${pageSize},
-                       tourType=${selectedTourType}, transferType=${selectedTransferType},
-                       hotelType=${selectedHotelType}, maxPrice=${selectedMaxPrice})}">
-                    &laquo; Prev
-                </a>
-            </li>
-            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
-                th:classappend="${i == currentPage} ? 'active'">
-                <a class="page-link"
-                   th:href="@{/vouchers(page=${i}, size=${pageSize},
-                       tourType=${selectedTourType}, transferType=${selectedTransferType},
-                       hotelType=${selectedHotelType}, maxPrice=${selectedMaxPrice})}"
-                   th:text="${i + 1}">1</a>
-            </li>
-            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/vouchers(page=${currentPage + 1}, size=${pageSize},
-                       tourType=${selectedTourType}, transferType=${selectedTransferType},
-                       hotelType=${selectedHotelType}, maxPrice=${selectedMaxPrice})}">
-                    Next &raquo;
-                </a>
-            </li>
-        </ul>
-        <p class="text-center text-muted small">
-            Page <span th:text="${currentPage + 1}">1</span>
-            of <span th:text="${totalPages}">1</span>
-            (<span th:text="${vouchersPage.totalElements}">0</span> vouchers total)
-        </p>
-    </nav>
+    <div th:replace="~{fragments/pagination :: pager('/vouchers', ${currentPage}, ${totalPages}, ${pageSize}, ${vouchersPage.totalElements}, ${selectedTourType}, ${selectedTransferType}, ${selectedHotelType}, ${selectedMaxPrice})}"></div>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
