@@ -5,6 +5,8 @@ import java.util.UUID;
 import com.epam.finaltask.dto.user.CreateUserDTO;
 import com.epam.finaltask.dto.user.UserDTO;
 import com.epam.finaltask.exception.CreateUserException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UserService {
     UserDTO register(CreateUserDTO userDTO) throws CreateUserException;
@@ -14,4 +16,5 @@ public interface UserService {
     UserDTO getUserByUsername(String username);
     UserDTO changeAccountStatus(UserDTO userDTO);
     UserDTO getUserById(UUID id);
+    Page<UserDTO> findAll(Pageable pageable);
 }

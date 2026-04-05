@@ -10,6 +10,8 @@ import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,7 +85,7 @@ public class UserServiceImpl implements UserService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
 
-//		user.setActive(mappedUser != null ? mappedUser.isActive() : userDTO.isActive());
+		user.setActive(userDTO.isActive());
 		User saved = userRepository.save(user);
 		return userMapper.toUserDTO(saved);
 	}
@@ -94,6 +96,12 @@ public class UserServiceImpl implements UserService {
 				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + id));
 
 		return userMapper.toUserDTO(user);
+	}
+
+	@Override
+	public Page<UserDTO> findAll(Pageable pageable) {
+		return userRepository.findAll(pageable)
+				.map(userMapper::toUserDTO);
 	}
 
 }
