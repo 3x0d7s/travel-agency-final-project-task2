@@ -1,0 +1,60 @@
+package com.epam.finaltask.controller;
+
+import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.service.user.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.UUID;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/admin/users")
+public class AdminUserController {
+    private final UserService userService;
+
+    @GetMapping
+    public String users(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            Model model
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.asc("username")));
+        Page<UserDTO> usersPage = userService.findAll(pageable);
+
+        model.addAttribute("usersPage", usersPage);
+        model.addAttribute("users", usersPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", usersPage.getTotalPages());
+        model.addAttribute("pageSize", size);
+        return "admin/users";
+    }
+
+    @PostMapping("/{userId}/status")
+    public String changeUserStatus(
+            @PathVariable String userId,
+            @RequestParam boolean active,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserDTO current = userService.getUserById(UUID.fromString(userId));
+            current.setActive(active);
+            userService.changeAccountStatus(current);
+            redirectAttributes.addFlashAttribute("successMessage", "User status updated successfully.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/users";
+    }
+}

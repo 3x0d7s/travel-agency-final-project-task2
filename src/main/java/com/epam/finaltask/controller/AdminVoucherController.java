@@ -1,0 +1,119 @@
+package com.epam.finaltask.controller;
+
+import com.epam.finaltask.dto.voucher.VoucherDTO;
+import com.epam.finaltask.model.HotelType;
+import com.epam.finaltask.model.TourType;
+import com.epam.finaltask.model.TransferType;
+import com.epam.finaltask.model.VoucherStatus;
+import com.epam.finaltask.service.voucher.VoucherService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/admin/vouchers")
+public class AdminVoucherController {
+    private final VoucherService voucherService;
+
+    @GetMapping
+    public String vouchers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            Model model
+    ) {
+        Pageable pageable = PageRequest.of(
+                page, size,
+                Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
+        );
+        Page<VoucherDTO> vouchersPage = voucherService.findAll(null, null, null, null, pageable);
+
+        model.addAttribute("vouchersPage", vouchersPage);
+        model.addAttribute("vouchers", vouchersPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", vouchersPage.getTotalPages());
+        model.addAttribute("pageSize", size);
+        return "admin/vouchers";
+    }
+
+    @GetMapping("/new")
+    public String createForm(Model model) {
+        model.addAttribute("voucher", new VoucherDTO());
+        populateEnums(model);
+        model.addAttribute("formAction", "/admin/vouchers");
+        model.addAttribute("formTitle", "Create Voucher");
+        return "admin/voucher-form";
+    }
+
+    @PostMapping
+    public String create(
+            @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            voucherService.create(voucherDTO);
+            redirectAttributes.addFlashAttribute("successMessage", "Voucher created successfully.");
+            return "redirect:/admin/vouchers";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/admin/vouchers/new";
+        }
+    }
+
+    @GetMapping("/{voucherId}/edit")
+    public String editForm(@PathVariable String voucherId, Model model) {
+        VoucherDTO voucher = voucherService.findById(voucherId);
+        model.addAttribute("voucher", voucher);
+        populateEnums(model);
+        model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
+        model.addAttribute("formTitle", "Edit Voucher");
+        return "admin/voucher-form";
+    }
+
+    @PostMapping("/{voucherId}")
+    public String update(
+            @PathVariable String voucherId,
+            @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            voucherService.update(voucherId, voucherDTO);
+            redirectAttributes.addFlashAttribute("successMessage", "Voucher updated successfully.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/vouchers";
+    }
+
+    @PostMapping("/{voucherId}/delete")
+    public String delete(
+            @PathVariable String voucherId,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            voucherService.delete(voucherId);
+            redirectAttributes.addFlashAttribute("successMessage", "Voucher deleted successfully.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/vouchers";
+    }
+
+    private void populateEnums(Model model) {
+        model.addAttribute("tourTypes", TourType.values());
+        model.addAttribute("transferTypes", TransferType.values());
+        model.addAttribute("hotelTypes", HotelType.values());
+        model.addAttribute("statusTypes", VoucherStatus.values());
+    }
+}
