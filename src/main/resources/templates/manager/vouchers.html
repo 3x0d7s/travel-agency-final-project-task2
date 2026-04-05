@@ -64,6 +64,35 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Pagination controls -->
+    <nav th:if="${totalPages > 1}" aria-label="Manager vouchers pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/manager/vouchers(page=${currentPage - 1}, size=${pageSize})}">
+                    &laquo; Prev
+                </a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/manager/vouchers(page=${i}, size=${pageSize})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/manager/vouchers(page=${currentPage + 1}, size=${pageSize})}">
+                    Next &raquo;
+                </a>
+            </li>
+        </ul>
+        <p class="text-center text-muted small">
+            Page <span th:text="${currentPage + 1}">1</span>
+            of <span th:text="${totalPages}">1</span>
+            (<span th:text="${vouchersPage.totalElements}">0</span> vouchers total)
+        </p>
+    </nav>
 </div>
 </body>
 </html>

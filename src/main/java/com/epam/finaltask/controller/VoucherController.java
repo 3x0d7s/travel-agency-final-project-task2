@@ -8,6 +8,10 @@ import com.epam.finaltask.model.TransferType;
 import com.epam.finaltask.service.user.UserService;
 import com.epam.finaltask.service.voucher.VoucherService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,9 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.Comparator;
-import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,38 +33,25 @@ public class VoucherController {
             @RequestParam(required = false) TransferType transferType,
             @RequestParam(required = false) HotelType hotelType,
             @RequestParam(required = false) Double maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             Authentication authentication,
             Model model
     ) {
-        List<VoucherDTO> vouchers = voucherService.findAll();
+        // Hot vouchers always appear first, then by id for stable ordering.
+        Pageable pageable = PageRequest.of(
+                page, size,
+                Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
+        );
 
-        if (tourType != null) {
-            vouchers = vouchers.stream()
-                    .filter(v -> tourType.name().equals(v.getTourType()))
-                    .toList();
-        }
-        if (transferType != null) {
-            vouchers = vouchers.stream()
-                    .filter(v -> transferType.name().equals(v.getTransferType()))
-                    .toList();
-        }
-        if (hotelType != null) {
-            vouchers = vouchers.stream()
-                    .filter(v -> hotelType.name().equals(v.getHotelType()))
-                    .toList();
-        }
-        if (maxPrice != null) {
-            vouchers = vouchers.stream()
-                    .filter(v -> v.getPrice() != null && v.getPrice() <= maxPrice)
-                    .toList();
-        }
+        Page<VoucherDTO> vouchersPage = voucherService.findAll(tourType, transferType, hotelType, maxPrice, pageable);
 
-        // Keep hot vouchers at the top after filtering.
-        vouchers = vouchers.stream()
-                .sorted(Comparator.comparing(VoucherDTO::getIsHot, Comparator.nullsFirst(Boolean::compareTo)).reversed())
-                .toList();
+        model.addAttribute("vouchersPage", vouchersPage);
+        model.addAttribute("vouchers", vouchersPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", vouchersPage.getTotalPages());
+        model.addAttribute("pageSize", size);
 
-        model.addAttribute("vouchers", vouchers);
         model.addAttribute("tourTypes", TourType.values());
         model.addAttribute("transferTypes", TransferType.values());
         model.addAttribute("hotelTypes", HotelType.values());

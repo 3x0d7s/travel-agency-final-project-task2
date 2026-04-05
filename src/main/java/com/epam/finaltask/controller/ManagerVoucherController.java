@@ -4,6 +4,10 @@ import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.service.voucher.VoucherService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
-
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/manager/vouchers")
@@ -22,8 +24,22 @@ public class ManagerVoucherController {
     private final VoucherService voucherService;
 
     @GetMapping
-    public String vouchers(Model model) {
-        model.addAttribute("vouchers", voucherService.findAll());
+    public String vouchers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            Model model
+    ) {
+        Pageable pageable = PageRequest.of(
+                page, size,
+                Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
+        );
+        Page<VoucherDTO> vouchersPage = voucherService.findAll(null, null, null, null, pageable);
+
+        model.addAttribute("vouchersPage", vouchersPage);
+        model.addAttribute("vouchers", vouchersPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", vouchersPage.getTotalPages());
+        model.addAttribute("pageSize", size);
         model.addAttribute("statusOptions", VoucherStatus.values());
         return "manager/vouchers";
     }
@@ -52,16 +68,9 @@ public class ManagerVoucherController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            Optional<VoucherDTO> currentVoucher = voucherService.findAll().stream()
-                    .filter(voucher -> voucherId.equals(voucher.getId()))
-                    .findFirst();
+            VoucherDTO current = voucherService.findById(voucherId);
 
-            if (currentVoucher.isEmpty()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Voucher not found.");
-                return "redirect:/manager/vouchers";
-            }
-
-            VoucherStatus currentStatus = VoucherStatus.valueOf(currentVoucher.get().getStatus());
+            VoucherStatus currentStatus = VoucherStatus.valueOf(current.getStatus());
             boolean validTransition = currentStatus == VoucherStatus.REGISTERED
                     && (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED);
             if (!validTransition && status != currentStatus) {
