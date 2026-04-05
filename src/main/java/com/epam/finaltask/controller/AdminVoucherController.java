@@ -27,6 +27,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/admin/vouchers")
 public class AdminVoucherController {
+    private static final int MIN_PAGE = 0;
+    private static final int MIN_PAGE_SIZE = 1;
+    private static final int MAX_PAGE_SIZE = 50;
+
     private final VoucherService voucherService;
 
     @GetMapping
@@ -35,17 +39,20 @@ public class AdminVoucherController {
             @RequestParam(defaultValue = "15") int size,
             Model model
     ) {
+        int safePage = Math.max(page, MIN_PAGE);
+        int safeSize = Math.min(Math.max(size, MIN_PAGE_SIZE), MAX_PAGE_SIZE);
+
         Pageable pageable = PageRequest.of(
-                page, size,
+                safePage, safeSize,
                 Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
         );
         Page<VoucherDTO> vouchersPage = voucherService.findAll(null, null, null, null, pageable);
 
         model.addAttribute("vouchersPage", vouchersPage);
         model.addAttribute("vouchers", vouchersPage.getContent());
-        model.addAttribute("currentPage", page);
+        model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", vouchersPage.getTotalPages());
-        model.addAttribute("pageSize", size);
+        model.addAttribute("pageSize", safeSize);
         return "admin/vouchers";
     }
 

@@ -22,6 +22,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @RequestMapping("/admin/users")
 public class AdminUserController {
+    private static final int MIN_PAGE = 0;
+    private static final int MIN_PAGE_SIZE = 1;
+    private static final int MAX_PAGE_SIZE = 50;
+
     private final UserService userService;
 
     @GetMapping
@@ -30,14 +34,17 @@ public class AdminUserController {
             @RequestParam(defaultValue = "15") int size,
             Model model
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.asc("username")));
+        int safePage = Math.max(page, MIN_PAGE);
+        int safeSize = Math.min(Math.max(size, MIN_PAGE_SIZE), MAX_PAGE_SIZE);
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Order.asc("username")));
         Page<UserDTO> usersPage = userService.findAll(pageable);
 
         model.addAttribute("usersPage", usersPage);
         model.addAttribute("users", usersPage.getContent());
-        model.addAttribute("currentPage", page);
+        model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", usersPage.getTotalPages());
-        model.addAttribute("pageSize", size);
+        model.addAttribute("pageSize", safeSize);
         return "admin/users";
     }
 
