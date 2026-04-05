@@ -76,6 +76,9 @@ public class VoucherServiceImpl implements VoucherService {
         Voucher voucher = findVoucher(id);
         User user = findUser(UUID.fromString(userId));
 
+        if (!user.isActive()) {
+            throw new IllegalStateException("Blocked user cannot order vouchers.");
+        }
         voucher.setUser(user);
         if (voucher.getStatus() == null) {
             voucher.setStatus(VoucherStatus.REGISTERED);
