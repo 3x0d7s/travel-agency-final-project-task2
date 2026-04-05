@@ -6,6 +6,7 @@ import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
 import com.epam.finaltask.model.TransferType;
+import com.epam.finaltask.model.VoucherStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -16,6 +17,7 @@ public interface VoucherService {
     VoucherDTO update(String id, VoucherDTO voucherDTO);
     void delete(String voucherId);
     VoucherDTO changeHotStatus(String id, VoucherDTO voucherDTO);
+    VoucherDTO changeStatus(String id, VoucherStatus status);
 
     List<VoucherDTO> findAllByUserId(String userId);
 
