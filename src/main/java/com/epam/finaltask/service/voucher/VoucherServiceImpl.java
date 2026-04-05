@@ -63,6 +63,9 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucher.getStatus() == null) {
             voucher.setStatus(VoucherStatus.REGISTERED);
         }
+        if (voucherDTO.getIsHot() == null) {
+            voucher.setHot(false);
+        }
         if (voucherDTO.getUserId() != null) {
             User user = findUser(voucherDTO.getUserId());
             voucher.setUser(user);
@@ -81,6 +84,12 @@ public class VoucherServiceImpl implements VoucherService {
 
         if (!user.isActive()) {
             throw new IllegalStateException("Blocked user cannot order vouchers.");
+        }
+        if (voucher.getUser() != null && !voucher.getUser().getId().equals(user.getId())) {
+            throw new IllegalStateException("Voucher is already ordered by another user.");
+        }
+        if (voucher.getStatus() != null && voucher.getStatus() != VoucherStatus.REGISTERED) {
+            throw new IllegalStateException("Only REGISTERED vouchers can be ordered.");
         }
         voucher.setUser(user);
         if (voucher.getStatus() == null) {
