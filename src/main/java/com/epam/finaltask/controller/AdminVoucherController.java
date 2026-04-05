@@ -6,6 +6,7 @@ import com.epam.finaltask.model.TourType;
 import com.epam.finaltask.model.TransferType;
 import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.service.voucher.VoucherService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,16 +60,28 @@ public class AdminVoucherController {
 
     @PostMapping
     public String create(
-            @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            @Valid @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            populateEnums(model);
+            model.addAttribute("formAction", "/admin/vouchers");
+            model.addAttribute("formTitle", "Create Voucher");
+            return "admin/voucher-form";
+        }
+
         try {
             voucherService.create(voucherDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Voucher created successfully.");
             return "redirect:/admin/vouchers";
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-            return "redirect:/admin/vouchers/new";
+            bindingResult.reject("voucher.create.failed", ex.getMessage());
+            populateEnums(model);
+            model.addAttribute("formAction", "/admin/vouchers");
+            model.addAttribute("formTitle", "Create Voucher");
+            return "admin/voucher-form";
         }
     }
 
@@ -84,14 +98,27 @@ public class AdminVoucherController {
     @PostMapping("/{voucherId}")
     public String update(
             @PathVariable String voucherId,
-            @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            @Valid @ModelAttribute("voucher") VoucherDTO voucherDTO,
+            BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            populateEnums(model);
+            model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
+            model.addAttribute("formTitle", "Edit Voucher");
+            return "admin/voucher-form";
+        }
+
         try {
             voucherService.update(voucherId, voucherDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Voucher updated successfully.");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            bindingResult.reject("voucher.update.failed", ex.getMessage());
+            populateEnums(model);
+            model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
+            model.addAttribute("formTitle", "Edit Voucher");
+            return "admin/voucher-form";
         }
         return "redirect:/admin/vouchers";
     }

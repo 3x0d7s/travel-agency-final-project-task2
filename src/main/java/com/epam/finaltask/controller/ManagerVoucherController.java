@@ -68,22 +68,7 @@ public class ManagerVoucherController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            VoucherDTO current = voucherService.findById(voucherId);
-
-            VoucherStatus currentStatus = VoucherStatus.valueOf(current.getStatus());
-            boolean validTransition = currentStatus == VoucherStatus.REGISTERED
-                    && (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED);
-            if (!validTransition && status != currentStatus) {
-                redirectAttributes.addFlashAttribute(
-                        "errorMessage",
-                        "Invalid transition. Manager can only change REGISTERED to PAID or CANCELED."
-                );
-                return "redirect:/manager/vouchers";
-            }
-
-            VoucherDTO dto = new VoucherDTO();
-            dto.setStatus(status.name());
-            voucherService.update(voucherId, dto);
+            voucherService.changeStatus(voucherId, status);
             redirectAttributes.addFlashAttribute("successMessage", "Voucher status updated.");
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
