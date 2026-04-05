@@ -10,7 +10,9 @@
     <h1 class="h3">Admin Dashboard</h1>
     <p class="text-muted">Admin can access manager features and additional management pages.</p>
     <div class="d-flex gap-2">
-        <a th:href="@{/manager/vouchers}" class="btn btn-primary">Manage vouchers</a>
+        <a th:href="@{/admin/vouchers}" class="btn btn-primary">Voucher CRUD</a>
+        <a th:href="@{/admin/users}" class="btn btn-outline-primary">Manage users</a>
+        <a th:href="@{/manager/vouchers}" class="btn btn-outline-secondary">Manager voucher actions</a>
         <a th:href="@{/vouchers}" class="btn btn-outline-secondary">Open catalog</a>
     </div>
     <form class="mt-3" th:action="@{/auth/logout}" method="post">
