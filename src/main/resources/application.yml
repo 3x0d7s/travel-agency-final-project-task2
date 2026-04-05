@@ -32,6 +32,6 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
-      expiration: ${JWT_TOKEN_EXPIRATION_DATE}
+      expiration: ${JWT_TOKEN_EXPIRATION_DATE:86400000}
       refresh-token:
-        expiration: ${JWT_REFRESH_EXPIRATION_DATE}
+        expiration: ${JWT_REFRESH_EPXIRATION_DATE:172800000}
