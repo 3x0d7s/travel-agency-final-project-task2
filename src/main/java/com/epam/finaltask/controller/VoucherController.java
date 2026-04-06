@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
@@ -67,6 +68,10 @@ public class VoucherController {
         model.addAttribute("selectedHotelType", hotelType);
         model.addAttribute("selectedMaxPrice", maxPrice);
         model.addAttribute("authenticated", isAuthenticatedUser(authentication));
+        if (isAuthenticatedUser(authentication)) {
+            UserDTO currentUser = userService.getUserByUsername(authentication.getName());
+            model.addAttribute("currentUserId", currentUser.getId());
+        }
 
         return "vouchers/catalog";
     }
@@ -90,6 +95,29 @@ public class VoucherController {
         }
 
         return "redirect:/vouchers";
+    }
+
+    @PostMapping("/vouchers/{voucherId}/pay")
+    public String payVoucher(
+            @PathVariable String voucherId,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (!isAuthenticatedUser(authentication)) {
+            return "redirect:/auth/sign-in";
+        }
+
+        try {
+            UserDTO user = userService.getUserByUsername(authentication.getName());
+            voucherService.pay(voucherId, user.getId());
+            redirectAttributes.addFlashAttribute("successMessageKey", "voucher.pay.success");
+        } catch (InsufficientBalanceException ex) {
+            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.pay.insufficientBalance");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.pay.failed");
+        }
+
+        return "redirect:/user/dashboard";
     }
 
     private boolean isAuthenticatedUser(Authentication authentication) {

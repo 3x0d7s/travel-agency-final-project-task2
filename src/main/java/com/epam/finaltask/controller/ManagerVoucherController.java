@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/manager/vouchers")
@@ -47,7 +49,7 @@ public class ManagerVoucherController {
         model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", vouchersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
-        model.addAttribute("statusOptions", VoucherStatus.values());
+        model.addAttribute("statusOptions", List.of(VoucherStatus.CANCELED));
         return "manager/vouchers";
     }
 
