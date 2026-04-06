@@ -87,9 +87,22 @@
                     <span class="text-muted" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>
                 </td>
                 <td>
-                    <form th:if="${authenticated}" th:action="@{'/vouchers/' + ${voucher.id} + '/order'}" method="post">
+                    <form th:if="${authenticated and voucher.status == 'REGISTERED' and voucher.userId == null}"
+                          th:action="@{'/vouchers/' + ${voucher.id} + '/order'}"
+                          method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <button class="btn btn-sm btn-success" type="submit" th:text="#{catalog.action.order}">Order</button>
                     </form>
+                    <span th:if="${authenticated and voucher.status == 'REGISTERED' and voucher.userId != null and voucher.userId.toString() == currentUserId}"
+                          class="text-muted"
+                          th:text="#{catalog.action.ordered}">
+                        Already ordered
+                    </span>
+                    <span th:if="${authenticated and (voucher.status != 'REGISTERED' or (voucher.userId != null and voucher.userId.toString() != currentUserId)) and not (voucher.status == 'REGISTERED' and voucher.userId != null and voucher.userId.toString() == currentUserId)}"
+                          class="text-muted"
+                          th:text="#{catalog.action.unavailable}">
+                        Unavailable
+                    </span>
                     <a th:unless="${authenticated}" th:href="@{/auth/sign-in}" class="btn btn-sm btn-outline-primary" th:text="#{catalog.action.signInToOrder}">Sign in to order</a>
                 </td>
             </tr>
