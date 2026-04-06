@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<body>
+<th:block th:fragment="pager(basePath, currentPage, totalPages, pageSize, totalElements, tourType, transferType, hotelType, maxPrice)">
+    <nav th:if="${totalPages > 1}" th:attr="aria-label=#{pagination.aria}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${currentPage - 1}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}">
+                    <span th:text="#{pagination.prev}">&laquo; Prev</span>
+                </a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${i}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${basePath}(page=${currentPage + 1}, size=${pageSize},
+                       tourType=${tourType}, transferType=${transferType},
+                       hotelType=${hotelType}, maxPrice=${maxPrice})}">
+                    <span th:text="#{pagination.next}">Next &raquo;</span>
+                </a>
+            </li>
+        </ul>
+        <p class="text-center text-muted small">
+            <span th:text="#{pagination.page}">Page</span> <span th:text="${currentPage + 1}">1</span>
+            <span th:text="#{pagination.of}">of</span> <span th:text="${totalPages}">1</span>
+            (<span th:text="${totalElements}">0</span> <span th:text="#{pagination.total}">total</span>)
+        </p>
+    </nav>
+</th:block>
+</body>
+</html>

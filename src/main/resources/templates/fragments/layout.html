@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,19 +11,39 @@
 <body>
 <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
     <div class="container">
-        <a class="navbar-brand fw-semibold" th:href="@{/}">Travel Agency</a>
+        <a class="navbar-brand fw-semibold" th:href="@{/}" th:text="#{layout.nav.brand}">Travel Agency</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                 aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/vouchers}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/}" th:text="#{layout.nav.home}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/vouchers}" th:text="#{layout.nav.catalog}">Catalog</a></li>
             </ul>
-            <div class="d-flex gap-2">
-                <a th:href="@{/auth/sign-in}" class="btn btn-sm btn-outline-primary">Sign in</a>
-                <a th:href="@{/auth/sign-up}" class="btn btn-sm btn-outline-secondary">Sign up</a>
+
+            <!-- Language switcher -->
+            <div class="d-flex align-items-center gap-1 me-3">
+                <a th:href="@{''(lang=en)}" class="btn btn-sm btn-link px-1 text-decoration-none fw-semibold">EN</a>
+                <span class="text-muted">|</span>
+                <a th:href="@{''(lang=uk)}" class="btn btn-sm btn-link px-1 text-decoration-none fw-semibold">UK</a>
+            </div>
+
+            <!-- Guest buttons -->
+            <div class="d-flex gap-2" sec:authorize="!isAuthenticated()">
+                <a th:href="@{/auth/sign-in}" class="btn btn-sm btn-outline-primary" th:text="#{layout.auth.signIn}">Sign in</a>
+                <a th:href="@{/auth/sign-up}" class="btn btn-sm btn-outline-secondary" th:text="#{layout.auth.signUp}">Sign up</a>
+            </div>
+
+            <!-- Authenticated user info + logout -->
+            <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+                <span class="text-muted small">
+                    <sec:authentication property="name"/>
+                </span>
+                <form th:action="@{/auth/logout}" method="post" class="m-0">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{layout.auth.logOut}">Log out</button>
+                </form>
             </div>
         </div>
     </div>
