@@ -21,6 +21,39 @@
     <span class="fw-semibold" th:text="#{dashboard.user.balance}">Balance</span>
     <span th:text="${#numbers.formatDecimal(user.balance, 1, 2)}">0.00</span>
   </div>
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-3" th:text="#{dashboard.user.profile.title}">Update profile</h2>
+      <form th:action="@{/user/dashboard/profile}" th:object="${profileForm}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="phoneNumber" th:text="#{dashboard.user.profile.phoneNumber}">Phone number</label>
+            <input class="form-control"
+                   id="phoneNumber"
+                   th:field="*{phoneNumber}"
+                   th:classappend="${#fields.hasErrors('phoneNumber')} ? ' is-invalid'"
+                   type="text">
+            <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="topUpAmount" th:text="#{dashboard.user.profile.topUpAmount}">Top up amount</label>
+            <input class="form-control"
+                   id="topUpAmount"
+                   th:field="*{topUpAmount}"
+                   th:classappend="${#fields.hasErrors('topUpAmount')} ? ' is-invalid'"
+                   type="number"
+                   min="0"
+                   step="0.01">
+            <div class="invalid-feedback" th:errors="*{topUpAmount}"></div>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100" type="submit" th:text="#{dashboard.user.profile.submit}">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <table class="table table-bordered">
     <thead>
