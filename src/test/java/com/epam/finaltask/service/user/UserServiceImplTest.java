@@ -80,7 +80,6 @@ public class UserServiceImplTest {
     updatedUser.setActive(true);
 
     when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
-    when(userMapper.toUser(any(UserDTO.class))).thenReturn(updatedUser);
     when(userRepository.save(any(User.class))).thenReturn(updatedUser);
     when(userMapper.toUserDTO(any(User.class))).thenReturn(userDTO);
 
