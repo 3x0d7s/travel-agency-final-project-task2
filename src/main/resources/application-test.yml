@@ -8,13 +8,13 @@ spring:
     username: sa
     password: sa
   jpa:
+    show-sql: false
     hibernate:
       ddl-auto: validate
-    show-sql: false
     database-platform: org.hibernate.dialect.H2Dialect
   flyway:
     enabled: true
-    locations: classpath:db/migrations
+    locations: classpath:db/migrations/common,classpath:db/migrations/test-data
   sql:
     init:
       mode: never

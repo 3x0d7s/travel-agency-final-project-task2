@@ -15,4 +15,4 @@ spring:
     baseline-on-migrate: true
     default-schema: public
     table: flyway_schema_history
-    locations: classpath:db/migrations
+    locations: classpath:db/migrations/common
