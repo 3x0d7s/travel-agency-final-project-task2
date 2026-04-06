@@ -19,7 +19,7 @@
                 <option th:each="type : ${tourTypes}"
                         th:value="${type}"
                         th:selected="${selectedTourType == type}"
-                        th:text="${type}">
+                        th:text="${#messages.msg('tourType.' + type.name())}">
                     TYPE
                 </option>
             </select>
@@ -31,7 +31,7 @@
                 <option th:each="type : ${transferTypes}"
                         th:value="${type}"
                         th:selected="${selectedTransferType == type}"
-                        th:text="${type}">
+                        th:text="${#messages.msg('transferType.' + type.name())}">
                     TYPE
                 </option>
             </select>
@@ -43,7 +43,7 @@
                 <option th:each="type : ${hotelTypes}"
                         th:value="${type}"
                         th:selected="${selectedHotelType == type}"
-                        th:text="${type}">
+                        th:text="${#messages.msg('hotelType.' + type.name())}">
                     TYPE
                 </option>
             </select>
@@ -78,10 +78,10 @@
                     <div class="small text-muted" th:text="${voucher.description}">Description</div>
                 </td>
                 <td th:text="${voucher.price}">0</td>
-                <td th:text="${voucher.tourType}">TYPE</td>
-                <td th:text="${voucher.transferType}">TYPE</td>
-                <td th:text="${voucher.hotelType}">TYPE</td>
-                <td th:text="${voucher.status}">STATUS</td>
+                <td th:text="${#messages.msg('tourType.' + voucher.tourType)}">TYPE</td>
+                <td th:text="${#messages.msg('transferType.' + voucher.transferType)}">TYPE</td>
+                <td th:text="${#messages.msg('hotelType.' + voucher.hotelType)}">TYPE</td>
+                <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}">STATUS</td>
                 <td>
                     <span class="badge text-bg-warning" th:if="${voucher.isHot}" th:text="#{catalog.hot.yes}">HOT</span>
                     <span class="text-muted" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>

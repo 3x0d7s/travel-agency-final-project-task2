@@ -1,27 +1,28 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('User Dashboard')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{dashboard.user.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 m-0">User Dashboard</h1>
+    <h1 class="h3 m-0" th:text="#{dashboard.user.title}">User Dashboard</h1>
     <form class="d-flex gap-2" th:action="@{/auth/logout}" method="post">
-      <a th:href="@{/vouchers}" class="btn btn-outline-primary">Open catalog</a>
-      <button class="btn btn-outline-danger" type="submit">Logout</button>
+      <a th:href="@{/vouchers}" class="btn btn-outline-primary" th:text="#{dashboard.user.openCatalog}">Open catalog</a>
+      <button class="btn btn-outline-danger" type="submit" th:text="#{layout.auth.logOut}">Logout</button>
     </form>
   </div>
   <p class="text-muted mb-4" th:if="${user != null}">
-    Signed in as <strong th:text="${user.username}">user</strong>
+    <span th:text="#{dashboard.user.signedInAs}">Signed in as</span>
+    <strong th:text="${user.username}">user</strong>
   </p>
 
   <table class="table table-bordered">
     <thead>
     <tr>
-      <th scope="col">#ID</th>
-      <th scope="col">Voucher Title</th>
-      <th scope="col">Description</th>
-      <th scope="col">Status</th>
+      <th scope="col" th:text="#{dashboard.user.table.id}">#ID</th>
+      <th scope="col" th:text="#{dashboard.user.table.title}">Voucher Title</th>
+      <th scope="col" th:text="#{dashboard.user.table.description}">Description</th>
+      <th scope="col" th:text="#{dashboard.user.table.status}">Status</th>
     </tr>
     </thead>
     <tbody>
@@ -29,10 +30,10 @@
       <td th:text="${voucher.id}"></td>
       <td th:text="${voucher.title}"></td>
       <td th:text="${voucher.description}"></td>
-      <td th:text="${voucher.status}"></td>
+      <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}"></td>
     </tr>
     <tr th:if="${#lists.isEmpty(vouchers)}">
-      <td colspan="4" class="text-center text-muted">No vouchers yet.</td>
+      <td colspan="4" class="text-center text-muted" th:text="#{dashboard.user.empty}">No vouchers yet.</td>
     </tr>
     </tbody>
   </table>

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('403 Access Denied')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{error.403.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-5">
-    <h1 class="display-6">403 - Access Denied</h1>
+    <h1 class="display-6" th:text="#{error.403.heading}">403 - Access Denied</h1>
     <p class="text-muted" th:text="${errorTitle}">Access denied</p>
     <p th:text="${errorMessage}">You do not have permission to access this page.</p>
-    <a class="btn btn-primary" th:href="@{/}">Go Home</a>
+    <a class="btn btn-primary" th:href="@{/}" th:text="#{error.action.home}">Go Home</a>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
