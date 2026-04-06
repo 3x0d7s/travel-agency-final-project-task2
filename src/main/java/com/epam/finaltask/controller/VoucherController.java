@@ -84,9 +84,9 @@ public class VoucherController {
         try {
             UserDTO user = userService.getUserByUsername(authentication.getName());
             voucherService.order(voucherId, user.getId());
-            redirectAttributes.addFlashAttribute("successMessage", "Voucher ordered successfully.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "voucher.order.success");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.order.failed");
         }
 
         return "redirect:/vouchers";

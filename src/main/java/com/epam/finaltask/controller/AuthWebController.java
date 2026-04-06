@@ -31,8 +31,8 @@ public class AuthWebController {
             return "redirect:" + resolveDashboard(authentication);
         }
 
-        if (!model.containsAttribute("registeredMessage")) {
-            model.addAttribute("registeredMessage", null);
+        if (!model.containsAttribute("registeredMessageKey")) {
+            model.addAttribute("registeredMessageKey", null);
         }
         return "auth/sign-in";
     }
@@ -67,8 +67,8 @@ public class AuthWebController {
         }
 
         redirectAttributes.addFlashAttribute(
-                "registeredMessage",
-                "Account created successfully. Please sign in."
+                "registeredMessageKey",
+                "auth.registration.success"
         );
         return "redirect:/auth/sign-in?registered";
     }

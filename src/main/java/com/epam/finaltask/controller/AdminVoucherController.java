@@ -61,7 +61,7 @@ public class AdminVoucherController {
         model.addAttribute("voucher", new VoucherDTO());
         populateEnums(model);
         model.addAttribute("formAction", "/admin/vouchers");
-        model.addAttribute("formTitle", "Create Voucher");
+        model.addAttribute("formTitleKey", "admin.voucherForm.create.title");
         return "admin/voucher-form";
     }
 
@@ -75,19 +75,19 @@ public class AdminVoucherController {
         if (bindingResult.hasErrors()) {
             populateEnums(model);
             model.addAttribute("formAction", "/admin/vouchers");
-            model.addAttribute("formTitle", "Create Voucher");
+            model.addAttribute("formTitleKey", "admin.voucherForm.create.title");
             return "admin/voucher-form";
         }
 
         try {
             voucherService.create(voucherDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Voucher created successfully.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "admin.voucher.create.success");
             return "redirect:/admin/vouchers";
         } catch (Exception ex) {
             bindingResult.reject("voucher.create.failed", ex.getMessage());
             populateEnums(model);
             model.addAttribute("formAction", "/admin/vouchers");
-            model.addAttribute("formTitle", "Create Voucher");
+            model.addAttribute("formTitleKey", "admin.voucherForm.create.title");
             return "admin/voucher-form";
         }
     }
@@ -98,7 +98,7 @@ public class AdminVoucherController {
         model.addAttribute("voucher", voucher);
         populateEnums(model);
         model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
-        model.addAttribute("formTitle", "Edit Voucher");
+        model.addAttribute("formTitleKey", "admin.voucherForm.edit.title");
         return "admin/voucher-form";
     }
 
@@ -113,18 +113,18 @@ public class AdminVoucherController {
         if (bindingResult.hasErrors()) {
             populateEnums(model);
             model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
-            model.addAttribute("formTitle", "Edit Voucher");
+            model.addAttribute("formTitleKey", "admin.voucherForm.edit.title");
             return "admin/voucher-form";
         }
 
         try {
             voucherService.update(voucherId, voucherDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Voucher updated successfully.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "admin.voucher.update.success");
         } catch (Exception ex) {
             bindingResult.reject("voucher.update.failed", ex.getMessage());
             populateEnums(model);
             model.addAttribute("formAction", "/admin/vouchers/" + voucherId);
-            model.addAttribute("formTitle", "Edit Voucher");
+            model.addAttribute("formTitleKey", "admin.voucherForm.edit.title");
             return "admin/voucher-form";
         }
         return "redirect:/admin/vouchers";
@@ -137,9 +137,9 @@ public class AdminVoucherController {
     ) {
         try {
             voucherService.delete(voucherId);
-            redirectAttributes.addFlashAttribute("successMessage", "Voucher deleted successfully.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "admin.voucher.delete.success");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessageKey", "admin.voucher.delete.failed");
         }
         return "redirect:/admin/vouchers";
     }

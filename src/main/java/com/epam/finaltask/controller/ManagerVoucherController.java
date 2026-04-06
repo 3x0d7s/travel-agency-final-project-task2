@@ -61,9 +61,9 @@ public class ManagerVoucherController {
             VoucherDTO dto = new VoucherDTO();
             dto.setIsHot(isHot);
             voucherService.changeHotStatus(voucherId, dto);
-            redirectAttributes.addFlashAttribute("successMessage", "Hot status updated.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "manager.voucher.hot.updated");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessageKey", "manager.voucher.hot.failed");
         }
         return "redirect:/manager/vouchers";
     }
@@ -76,9 +76,9 @@ public class ManagerVoucherController {
     ) {
         try {
             voucherService.changeStatus(voucherId, status);
-            redirectAttributes.addFlashAttribute("successMessage", "Voucher status updated.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "manager.voucher.status.updated");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessageKey", "manager.voucher.status.failed");
         }
         return "redirect:/manager/vouchers";
     }

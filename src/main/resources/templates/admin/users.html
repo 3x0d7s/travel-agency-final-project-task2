@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('Admin Users')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{admin.users.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 m-0">Admin: Users</h1>
-        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">Back to dashboard</a>
+        <h1 class="h3 m-0" th:text="#{admin.users.title}">Admin: Users</h1>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary" th:text="#{admin.users.back}">Back to dashboard</a>
     </div>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
@@ -14,37 +14,37 @@
     <table class="table table-bordered align-middle">
         <thead>
         <tr>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Phone</th>
-            <th>Status</th>
-            <th>Action</th>
+            <th th:text="#{admin.users.table.username}">Username</th>
+            <th th:text="#{admin.users.table.role}">Role</th>
+            <th th:text="#{admin.users.table.phone}">Phone</th>
+            <th th:text="#{admin.users.table.status}">Status</th>
+            <th th:text="#{admin.users.table.action}">Action</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="user : ${users}">
             <td th:text="${user.username}">username</td>
-            <td th:text="${user.role}">USER</td>
+            <td th:text="${#messages.msg('role.' + user.role)}">USER</td>
             <td>
                 <div th:text="${user.phoneNumber != null ? user.phoneNumber : '-'}">-</div>
             </td>
             <td>
-                <span class="badge text-bg-success" th:if="${user.active}">ACTIVE</span>
-                <span class="badge text-bg-danger" th:unless="${user.active}">BLOCKED</span>
+                <span class="badge text-bg-success" th:if="${user.active}" th:text="#{admin.users.status.active}">ACTIVE</span>
+                <span class="badge text-bg-danger" th:unless="${user.active}" th:text="#{admin.users.status.blocked}">BLOCKED</span>
             </td>
             <td>
                 <form th:action="@{'/admin/users/' + ${user.id} + '/status'}" method="post">
                     <input type="hidden" name="active" th:value="${!user.active}">
                     <button class="btn btn-sm"
                             th:classappend="${user.active} ? 'btn-outline-danger' : 'btn-outline-success'"
-                            th:text="${user.active} ? 'Block' : 'Unblock'">
+                            th:text="${user.active} ? #messages.msg('admin.users.action.block') : #messages.msg('admin.users.action.unblock')}">
                         Toggle
                     </button>
                 </form>
             </td>
         </tr>
         <tr th:if="${#lists.isEmpty(users)}">
-            <td colspan="5" class="text-center text-muted">No users found.</td>
+            <td colspan="5" class="text-center text-muted" th:text="#{admin.users.empty}">No users found.</td>
         </tr>
         </tbody>
     </table>
