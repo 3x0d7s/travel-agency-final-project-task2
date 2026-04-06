@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('Voucher Catalog')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{catalog.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 m-0">Voucher Catalog</h1>
-        <a th:href="@{/user/dashboard}" class="btn btn-outline-secondary">My Dashboard</a>
+        <h1 class="h3 m-0" th:text="#{catalog.title}">Voucher Catalog</h1>
+        <a th:href="@{/user/dashboard}" class="btn btn-outline-secondary" th:text="#{catalog.myDashboard}">My Dashboard</a>
     </div>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <form class="row g-3 mb-4" th:action="@{/vouchers}" method="get">
         <div class="col-md-3">
-            <label class="form-label" for="tourType">Tour type</label>
+            <label class="form-label" for="tourType" th:text="#{catalog.filters.tourType}">Tour type</label>
             <select class="form-select" id="tourType" name="tourType">
-                <option value="">Any</option>
+                <option value="" th:text="#{catalog.filters.any}">Any</option>
                 <option th:each="type : ${tourTypes}"
                         th:value="${type}"
                         th:selected="${selectedTourType == type}"
@@ -25,9 +25,9 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label" for="transferType">Transfer type</label>
+            <label class="form-label" for="transferType" th:text="#{catalog.filters.transferType}">Transfer type</label>
             <select class="form-select" id="transferType" name="transferType">
-                <option value="">Any</option>
+                <option value="" th:text="#{catalog.filters.any}">Any</option>
                 <option th:each="type : ${transferTypes}"
                         th:value="${type}"
                         th:selected="${selectedTransferType == type}"
@@ -37,9 +37,9 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label" for="hotelType">Hotel type</label>
+            <label class="form-label" for="hotelType" th:text="#{catalog.filters.hotelType}">Hotel type</label>
             <select class="form-select" id="hotelType" name="hotelType">
-                <option value="">Any</option>
+                <option value="" th:text="#{catalog.filters.any}">Any</option>
                 <option th:each="type : ${hotelTypes}"
                         th:value="${type}"
                         th:selected="${selectedHotelType == type}"
@@ -49,11 +49,11 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label" for="maxPrice">Max price</label>
+            <label class="form-label" for="maxPrice" th:text="#{catalog.filters.maxPrice}">Max price</label>
             <input class="form-control" id="maxPrice" name="maxPrice" th:value="${selectedMaxPrice}" type="number" min="0" step="0.01">
         </div>
         <div class="col-md-1 d-flex align-items-end">
-            <button class="btn btn-primary w-100" type="submit">Find</button>
+            <button class="btn btn-primary w-100" type="submit" th:text="#{catalog.filters.find}">Find</button>
         </div>
     </form>
 
@@ -61,14 +61,14 @@
         <table class="table table-bordered table-striped align-middle">
             <thead>
             <tr>
-                <th>Title</th>
-                <th>Price</th>
-                <th>Tour type</th>
-                <th>Transfer</th>
-                <th>Hotel</th>
-                <th>Status</th>
-                <th>Hot</th>
-                <th>Action</th>
+                <th th:text="#{catalog.table.title}">Title</th>
+                <th th:text="#{catalog.table.price}">Price</th>
+                <th th:text="#{catalog.table.tourType}">Tour type</th>
+                <th th:text="#{catalog.table.transfer}">Transfer</th>
+                <th th:text="#{catalog.table.hotel}">Hotel</th>
+                <th th:text="#{catalog.table.status}">Status</th>
+                <th th:text="#{catalog.table.hot}">Hot</th>
+                <th th:text="#{catalog.table.action}">Action</th>
             </tr>
             </thead>
             <tbody>
@@ -83,18 +83,18 @@
                 <td th:text="${voucher.hotelType}">TYPE</td>
                 <td th:text="${voucher.status}">STATUS</td>
                 <td>
-                    <span class="badge text-bg-warning" th:if="${voucher.isHot}">HOT</span>
-                    <span class="text-muted" th:unless="${voucher.isHot}">No</span>
+                    <span class="badge text-bg-warning" th:if="${voucher.isHot}" th:text="#{catalog.hot.yes}">HOT</span>
+                    <span class="text-muted" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>
                 </td>
                 <td>
                     <form th:if="${authenticated}" th:action="@{'/vouchers/' + ${voucher.id} + '/order'}" method="post">
-                        <button class="btn btn-sm btn-success" type="submit">Order</button>
+                        <button class="btn btn-sm btn-success" type="submit" th:text="#{catalog.action.order}">Order</button>
                     </form>
-                    <a th:unless="${authenticated}" th:href="@{/auth/sign-in}" class="btn btn-sm btn-outline-primary">Sign in to order</a>
+                    <a th:unless="${authenticated}" th:href="@{/auth/sign-in}" class="btn btn-sm btn-outline-primary" th:text="#{catalog.action.signInToOrder}">Sign in to order</a>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(vouchers)}">
-                <td colspan="8" class="text-center text-muted">No vouchers found.</td>
+                <td colspan="8" class="text-center text-muted" th:text="#{catalog.empty}">No vouchers found.</td>
             </tr>
             </tbody>
         </table>

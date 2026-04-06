@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <body>
 <th:block th:fragment="pager(basePath, currentPage, totalPages, pageSize, totalElements, tourType, transferType, hotelType, maxPrice)">
-    <nav th:if="${totalPages > 1}" aria-label="Pagination">
+    <nav th:if="${totalPages > 1}" th:attr="aria-label=#{pagination.aria}">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
                 <a class="page-link"
                    th:href="@{${basePath}(page=${currentPage - 1}, size=${pageSize},
                        tourType=${tourType}, transferType=${transferType},
                        hotelType=${hotelType}, maxPrice=${maxPrice})}">
-                    &laquo; Prev
+                    <span th:text="#{pagination.prev}">&laquo; Prev</span>
                 </a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
@@ -25,14 +25,14 @@
                    th:href="@{${basePath}(page=${currentPage + 1}, size=${pageSize},
                        tourType=${tourType}, transferType=${transferType},
                        hotelType=${hotelType}, maxPrice=${maxPrice})}">
-                    Next &raquo;
+                    <span th:text="#{pagination.next}">Next &raquo;</span>
                 </a>
             </li>
         </ul>
         <p class="text-center text-muted small">
-            Page <span th:text="${currentPage + 1}">1</span>
-            of <span th:text="${totalPages}">1</span>
-            (<span th:text="${totalElements}">0</span> total)
+            <span th:text="#{pagination.page}">Page</span> <span th:text="${currentPage + 1}">1</span>
+            <span th:text="#{pagination.of}">of</span> <span th:text="${totalPages}">1</span>
+            (<span th:text="${totalElements}">0</span> <span th:text="#{pagination.total}">total</span>)
         </p>
     </nav>
 </th:block>
