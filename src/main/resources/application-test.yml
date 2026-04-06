@@ -9,8 +9,12 @@ spring:
     password: sa
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     show-sql: false
     database-platform: org.hibernate.dialect.H2Dialect
   flyway:
-    enabled: false
+    enabled: true
+    locations: classpath:db/migrations
+  sql:
+    init:
+      mode: never

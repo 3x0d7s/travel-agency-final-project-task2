@@ -12,7 +12,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
-@Profile("inmemory-auth")
+@Profile("dev")
 @RequiredArgsConstructor
 public class InMemoryAuthenticationProviderConfig {
     private final PasswordEncoder passwordEncoder;
