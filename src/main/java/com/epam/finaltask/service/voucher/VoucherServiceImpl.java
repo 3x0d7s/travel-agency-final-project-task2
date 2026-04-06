@@ -209,10 +209,10 @@ public class VoucherServiceImpl implements VoucherService {
         Voucher voucher = findVoucher(id);
         VoucherStatus currentStatus = voucher.getStatus();
         boolean validTransition = currentStatus == VoucherStatus.REGISTERED
-                && status == VoucherStatus.CANCELED;
+                && (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED);
         if (!validTransition && status != currentStatus) {
             throw new IllegalArgumentException(
-                    "Invalid transition. Manager can only change REGISTERED to CANCELED."
+                    "Invalid transition. Manager can only change REGISTERED to PAID or CANCELED."
             );
         }
 

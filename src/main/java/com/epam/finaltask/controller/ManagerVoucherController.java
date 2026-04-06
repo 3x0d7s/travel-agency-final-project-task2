@@ -49,7 +49,7 @@ public class ManagerVoucherController {
         model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", vouchersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
-        model.addAttribute("statusOptions", List.of(VoucherStatus.CANCELED));
+        model.addAttribute("statusOptions", List.of(VoucherStatus.PAID, VoucherStatus.CANCELED));
         return "manager/vouchers";
     }
 

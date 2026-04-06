@@ -44,14 +44,18 @@
                 </div>
             </td>
             <td>
-                <form class="d-flex gap-2"
-                      th:if="${voucher.status == 'REGISTERED'}"
-                      th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}"
-                      method="post">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <input type="hidden" name="status" th:value="${statusOptions[0]}">
-                    <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{manager.vouchers.cancel}">Cancel voucher</button>
-                </form>
+                <div class="d-flex gap-2" th:if="${voucher.status == 'REGISTERED'}">
+                    <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" th:value="${statusOptions[0]}">
+                        <button class="btn btn-sm btn-outline-success" type="submit" th:text="#{manager.vouchers.pay}">Mark paid</button>
+                    </form>
+                    <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" th:value="${statusOptions[1]}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{manager.vouchers.cancel}">Cancel voucher</button>
+                    </form>
+                </div>
                 <span class="text-muted"
                       th:unless="${voucher.status == 'REGISTERED'}"
                       th:text="#{manager.vouchers.status.notAvailable}">
