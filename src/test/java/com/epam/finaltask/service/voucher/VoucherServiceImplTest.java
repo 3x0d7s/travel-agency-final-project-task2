@@ -110,6 +110,40 @@ class VoucherServiceImplTest {
     }
 
     @Test
+    void changeStatus_RegisteredToPaid_IsAllowed() {
+        String voucherId = UUID.randomUUID().toString();
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.REGISTERED);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
+
+        voucherService.changeStatus(voucherId, VoucherStatus.PAID);
+
+        assertEquals(VoucherStatus.PAID, voucher.getStatus());
+    }
+
+    @Test
+    void changeStatus_RegisteredToCanceled_IsAllowed() {
+        String voucherId = UUID.randomUUID().toString();
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.REGISTERED);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
+
+        voucherService.changeStatus(voucherId, VoucherStatus.CANCELED);
+
+        assertEquals(VoucherStatus.CANCELED, voucher.getStatus());
+    }
+
+    @Test
     void pay_WithEnoughBalance_DeductsBalanceAndSetsPaid() {
         String voucherId = UUID.randomUUID().toString();
         String userId = UUID.randomUUID().toString();
