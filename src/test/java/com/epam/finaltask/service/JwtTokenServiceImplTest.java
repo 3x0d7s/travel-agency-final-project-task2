@@ -1,6 +1,7 @@
-package com.epam.finaltask.service.jwt;
+package com.epam.finaltask.service;
 
 import com.epam.finaltask.config.JwtTokenConfig;
+import com.epam.finaltask.service.jwt.JwtTokenServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 

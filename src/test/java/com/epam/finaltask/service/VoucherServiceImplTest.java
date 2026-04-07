@@ -1,4 +1,4 @@
-package com.epam.finaltask.service.voucher;
+package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.exception.InsufficientBalanceException;
@@ -12,6 +12,7 @@ import com.epam.finaltask.model.Voucher;
 import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.VoucherRepository;
+import com.epam.finaltask.service.voucher.VoucherServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
