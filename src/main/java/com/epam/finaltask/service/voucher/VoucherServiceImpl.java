@@ -1,5 +1,6 @@
 package com.epam.finaltask.service.voucher;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
+import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
@@ -46,6 +48,18 @@ public class VoucherServiceImpl implements VoucherService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userId));
     }
 
+    private void ensureActiveUser(User user) {
+        if (!user.isActive()) {
+            throw new IllegalStateException("Blocked user cannot perform voucher actions.");
+        }
+    }
+
+    private void ensureRegisteredVoucher(Voucher voucher) {
+        if (voucher.getStatus() != null && voucher.getStatus() != VoucherStatus.REGISTERED) {
+            throw new IllegalStateException("Only REGISTERED vouchers can be processed.");
+        }
+    }
+
     private void validateDates(Voucher voucher) {
         if (voucher.getArrivalDate() != null
                 && voucher.getEvictionDate() != null
@@ -54,18 +68,46 @@ public class VoucherServiceImpl implements VoucherService {
         }
     }
 
+    private void validateVoucherFields(Voucher voucher) {
+        if (voucher == null) {
+            throw new IllegalArgumentException("Voucher payload cannot be null.");
+        }
+        if (voucher.getTitle() == null || voucher.getTitle().isBlank()) {
+            throw new IllegalArgumentException("Voucher title cannot be empty.");
+        }
+        if (voucher.getTitle().length() > 255) {
+            throw new IllegalArgumentException("Voucher title must be up to 255 characters.");
+        }
+        if (voucher.getDescription() != null && voucher.getDescription().length() > 1000) {
+            throw new IllegalArgumentException("Voucher description must be up to 1000 characters.");
+        }
+        if (voucher.getPrice() == null || voucher.getPrice() < 0) {
+            throw new IllegalArgumentException("Voucher price must be non-negative.");
+        }
+        if (voucher.getTourType() == null || voucher.getTransferType() == null || voucher.getHotelType() == null) {
+            throw new IllegalArgumentException("Voucher type, transfer type, and hotel type are required.");
+        }
+        if (voucher.getStatus() == null) {
+            throw new IllegalArgumentException("Voucher status is required.");
+        }
+        validateDates(voucher);
+    }
+
     @Transactional
     @Override
     @PreAuthorize("hasRole('ADMIN')")
     public VoucherDTO create(VoucherDTO voucherDTO) {
+        if (voucherDTO == null) {
+            throw new IllegalArgumentException("Voucher payload cannot be null.");
+        }
         Voucher voucher = voucherMapper.toVoucher(voucherDTO);
-        validateDates(voucher);
         if (voucher.getStatus() == null) {
             voucher.setStatus(VoucherStatus.REGISTERED);
         }
         if (voucherDTO.getIsHot() == null) {
             voucher.setHot(false);
         }
+        validateVoucherFields(voucher);
         if (voucherDTO.getUserId() != null) {
             User user = findUser(voucherDTO.getUserId());
             voucher.setUser(user);
@@ -82,15 +124,11 @@ public class VoucherServiceImpl implements VoucherService {
         Voucher voucher = findVoucher(id);
         User user = findUser(UUID.fromString(userId));
 
-        if (!user.isActive()) {
-            throw new IllegalStateException("Blocked user cannot order vouchers.");
-        }
+        ensureActiveUser(user);
         if (voucher.getUser() != null && !voucher.getUser().getId().equals(user.getId())) {
             throw new IllegalStateException("Voucher is already ordered by another user.");
         }
-        if (voucher.getStatus() != null && voucher.getStatus() != VoucherStatus.REGISTERED) {
-            throw new IllegalStateException("Only REGISTERED vouchers can be ordered.");
-        }
+        ensureRegisteredVoucher(voucher);
         voucher.setUser(user);
         if (voucher.getStatus() == null) {
             voucher.setStatus(VoucherStatus.REGISTERED);
@@ -102,8 +140,38 @@ public class VoucherServiceImpl implements VoucherService {
 
     @Transactional
     @Override
+    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'ADMIN')")
+    public VoucherDTO pay(String id, String userId) {
+        Voucher voucher = findVoucher(id);
+        User user = findUser(UUID.fromString(userId));
+
+        ensureActiveUser(user);
+        if (voucher.getUser() == null || !voucher.getUser().getId().equals(user.getId())) {
+            throw new IllegalStateException("Only the owner can pay for this voucher.");
+        }
+        ensureRegisteredVoucher(voucher);
+
+        BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
+        BigDecimal voucherPrice = BigDecimal.valueOf(voucher.getPrice());
+        if (currentBalance.compareTo(voucherPrice) < 0) {
+            throw new InsufficientBalanceException("Insufficient balance to pay for this voucher.");
+        }
+
+        user.setBalance(currentBalance.subtract(voucherPrice));
+        voucher.setStatus(VoucherStatus.PAID);
+
+        userRepository.save(user);
+        Voucher savedVoucher = voucherRepository.save(voucher);
+        return voucherMapper.toVoucherDTO(savedVoucher);
+    }
+
+    @Transactional
+    @Override
     @PreAuthorize("hasRole('ADMIN')")
     public VoucherDTO update(String id, VoucherDTO voucherDTO) {
+        if (voucherDTO == null) {
+            throw new IllegalArgumentException("Voucher payload cannot be null.");
+        }
         Voucher existing = findVoucher(id);
         Voucher updates = voucherMapper.toVoucher(voucherDTO);
 
@@ -142,7 +210,7 @@ public class VoucherServiceImpl implements VoucherService {
             existing.setUser(user);
         }
 
-        validateDates(existing);
+        validateVoucherFields(existing);
         Voucher savedVoucher = voucherRepository.save(existing);
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
@@ -159,6 +227,9 @@ public class VoucherServiceImpl implements VoucherService {
     @Override
     @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     public VoucherDTO changeHotStatus(String id, VoucherDTO voucherDTO) {
+        if (voucherDTO == null) {
+            throw new IllegalArgumentException("Voucher payload cannot be null.");
+        }
         Voucher voucher = findVoucher(id);
         voucher.setHot(Boolean.TRUE.equals(voucherDTO.getIsHot()));
         Voucher savedVoucher = voucherRepository.save(voucher);

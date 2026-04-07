@@ -12,7 +12,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
-@Profile("!inmemory-auth")
+@Profile({"prod", "test"})
 @RequiredArgsConstructor
 public class DbAuthenticationProviderConfig {
     private final UserRepository repository;

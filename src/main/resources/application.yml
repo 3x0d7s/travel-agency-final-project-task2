@@ -3,21 +3,7 @@ server:
 
 spring:
   profiles:
-    active: db-auth
-  datasource:
-    url: ${POSTGRESQL_DB_URL}
-    username: ${POSTGRESQL_DB_USERNAME}
-    password: ${POSTGRESQL_DB_PASSWORD}
-  jpa:
-    show-sql: true
-    hibernate:
-      ddl-auto: validate
-  flyway:
-    enabled: true
-    baseline-on-migrate: true
-    default-schema: public
-    table: flyway_schema_history
-    locations: classpath:db/migrations
+    active: dev
   messages:
     basename: messages
     fallback-to-system-locale: false
@@ -31,7 +17,14 @@ springdoc:
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET_KEY}
-      expiration: ${JWT_TOKEN_EXPIRATION_DATE:86400000}
-      refresh-token:
-        expiration: ${JWT_REFRESH_EPXIRATION_DATE:172800000}
+      secret-key: ${JWT_SECRET_KEY:ZGV2LWp3dC1zZWNyZXQta2V5LTMyLWJ5dGVzLWxvbmchIQ==}
+      expiration: ${JWT_TOKEN_EPXIRATION_DATE:86400000}
+      refresh-token.expiration: ${JWT_REFRESH_EPXIRATION_DATE:604800000}
+  logging:
+    aop:
+      enabled: true
+
+logging:
+  pattern:
+    level: "%5p [req:%X{requestId:-}]"
+

@@ -57,7 +57,10 @@ public class SecurityConfig {
     SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**"))
+                        .ignoringRequestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**", "/h2-console/**"))
+                .headers(headers -> headers
+                        .frameOptions(frameOptions -> frameOptions
+                                .sameOrigin()))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authenticationProvider(authenticationProvider)
@@ -71,6 +74,7 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**",
                                 "/webjars/**",
+                                "/h2-console/**",
                                 "/error",
                                 "/error/**")
                         .permitAll()

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(${#messages.msg(formTitleKey)})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-4" style="max-width: 900px;">
-    <h1 class="h3 mb-3" th:text="${formTitle}">Voucher Form</h1>
+    <h1 class="h3 mb-3" th:text="${#messages.msg(formTitleKey)}">Voucher Form</h1>
 
     <form th:action="${formAction}" th:object="${voucher}" method="post">
         <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
@@ -13,49 +13,49 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="title">Title</label>
+                <label class="form-label" for="title" th:text="#{admin.voucherForm.label.title}">Title</label>
                 <input class="form-control" id="title" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'" th:field="*{title}" required type="text">
                 <div class="invalid-feedback" th:errors="*{title}"></div>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="price">Price</label>
+                <label class="form-label" for="price" th:text="#{admin.voucherForm.label.price}">Price</label>
                 <input class="form-control" id="price" th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'" th:field="*{price}" required min="0" step="0.01" type="number">
                 <div class="invalid-feedback" th:errors="*{price}"></div>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label" for="description">Description</label>
+            <label class="form-label" for="description" th:text="#{admin.voucherForm.label.description}">Description</label>
             <textarea class="form-control" id="description" th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'" th:field="*{description}" rows="3"></textarea>
             <div class="invalid-feedback" th:errors="*{description}"></div>
         </div>
 
         <div class="row">
             <div class="col-md-3 mb-3">
-                <label class="form-label" for="tourType">Tour type</label>
+                <label class="form-label" for="tourType" th:text="#{admin.voucherForm.label.tourType}">Tour type</label>
                 <select class="form-select" id="tourType" th:classappend="${#fields.hasErrors('tourType')} ? 'is-invalid'" th:field="*{tourType}" required>
-                    <option th:each="type : ${tourTypes}" th:value="${type}" th:text="${type}">TYPE</option>
+                    <option th:each="type : ${tourTypes}" th:value="${type}" th:text="${#messages.msg('tourType.' + type.name())}">TYPE</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{tourType}"></div>
             </div>
             <div class="col-md-3 mb-3">
-                <label class="form-label" for="transferType">Transfer type</label>
+                <label class="form-label" for="transferType" th:text="#{admin.voucherForm.label.transferType}">Transfer type</label>
                 <select class="form-select" id="transferType" th:classappend="${#fields.hasErrors('transferType')} ? 'is-invalid'" th:field="*{transferType}" required>
-                    <option th:each="type : ${transferTypes}" th:value="${type}" th:text="${type}">TYPE</option>
+                    <option th:each="type : ${transferTypes}" th:value="${type}" th:text="${#messages.msg('transferType.' + type.name())}">TYPE</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{transferType}"></div>
             </div>
             <div class="col-md-3 mb-3">
-                <label class="form-label" for="hotelType">Hotel type</label>
+                <label class="form-label" for="hotelType" th:text="#{admin.voucherForm.label.hotelType}">Hotel type</label>
                 <select class="form-select" id="hotelType" th:classappend="${#fields.hasErrors('hotelType')} ? 'is-invalid'" th:field="*{hotelType}" required>
-                    <option th:each="type : ${hotelTypes}" th:value="${type}" th:text="${type}">TYPE</option>
+                    <option th:each="type : ${hotelTypes}" th:value="${type}" th:text="${#messages.msg('hotelType.' + type.name())}">TYPE</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{hotelType}"></div>
             </div>
             <div class="col-md-3 mb-3">
-                <label class="form-label" for="status">Status</label>
+                <label class="form-label" for="status" th:text="#{admin.voucherForm.label.status}">Status</label>
                 <select class="form-select" id="status" th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'" th:field="*{status}" required>
-                    <option th:each="status : ${statusTypes}" th:value="${status}" th:text="${status}">STATUS</option>
+                    <option th:each="status : ${statusTypes}" th:value="${status}" th:text="${#messages.msg('voucherStatus.' + status.name())}">STATUS</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{status}"></div>
             </div>
@@ -63,19 +63,19 @@
 
         <div class="row">
             <div class="col-md-4 mb-3">
-                <label class="form-label" for="arrivalDate">Arrival date</label>
+                <label class="form-label" for="arrivalDate" th:text="#{admin.voucherForm.label.arrivalDate}">Arrival date</label>
                 <input class="form-control" id="arrivalDate" th:classappend="${#fields.hasErrors('arrivalDate')} ? 'is-invalid'" th:field="*{arrivalDate}" type="date">
                 <div class="invalid-feedback" th:errors="*{arrivalDate}"></div>
             </div>
             <div class="col-md-4 mb-3">
-                <label class="form-label" for="evictionDate">Eviction date</label>
+                <label class="form-label" for="evictionDate" th:text="#{admin.voucherForm.label.evictionDate}">Eviction date</label>
                 <input class="form-control" id="evictionDate" th:classappend="${#fields.hasErrors('evictionDate')} ? 'is-invalid'" th:field="*{evictionDate}" type="date">
                 <div class="invalid-feedback" th:errors="*{evictionDate}"></div>
             </div>
             <div class="col-md-4 mb-3 d-flex align-items-end">
                 <div class="form-check">
                     <input class="form-check-input" id="isHot" th:field="*{isHot}" type="checkbox">
-                    <label class="form-check-label" for="isHot">Hot voucher</label>
+                    <label class="form-check-label" for="isHot" th:text="#{admin.voucherForm.label.isHot}">Hot voucher</label>
                 </div>
             </div>
         </div>
@@ -83,8 +83,8 @@
         <div class="text-danger small mb-3" th:errors="*{dateRangeValid}"></div>
 
         <div class="d-flex gap-2">
-            <button class="btn btn-primary" type="submit">Save</button>
-            <a th:href="@{/admin/vouchers}" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn btn-primary" type="submit" th:text="#{admin.voucherForm.save}">Save</button>
+            <a th:href="@{/admin/vouchers}" class="btn btn-outline-secondary" th:text="#{admin.voucherForm.cancel}">Cancel</a>
         </div>
     </form>
 </div>

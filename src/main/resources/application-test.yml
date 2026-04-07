@@ -8,9 +8,23 @@ spring:
     username: sa
     password: sa
   jpa:
-    hibernate:
-      ddl-auto: none
     show-sql: false
+    hibernate:
+      ddl-auto: validate
     database-platform: org.hibernate.dialect.H2Dialect
   flyway:
-    enabled: false
+    enabled: true
+    validate-migration-naming: true
+    locations: classpath:db/migrations/common,classpath:db/migrations/test-data
+  sql:
+    init:
+      mode: never
+
+application:
+  logging:
+    aop:
+      enabled: false
+
+logging:
+  level:
+    com.epam.finaltask.aspect.ApplicationLoggingAspect: WARN

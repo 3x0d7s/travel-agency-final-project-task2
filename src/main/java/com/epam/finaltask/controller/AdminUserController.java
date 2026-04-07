@@ -58,9 +58,9 @@ public class AdminUserController {
             UserDTO current = userService.getUserById(UUID.fromString(userId));
             current.setActive(active);
             userService.changeAccountStatus(current);
-            redirectAttributes.addFlashAttribute("successMessage", "User status updated successfully.");
+            redirectAttributes.addFlashAttribute("successMessageKey", "admin.user.status.updated");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.status.failed");
         }
         return "redirect:/admin/users";
     }

@@ -50,8 +50,16 @@
 </nav>
 
 <div th:fragment="alerts" class="mb-3">
-    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}">Success</div>
-    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+    <div class="alert alert-success"
+         th:if="${successMessageKey != null or successMessage != null}"
+         th:text="${successMessageKey != null ? #messages.msgOrNull(successMessageKey) : successMessage}">
+        Success
+    </div>
+    <div class="alert alert-danger"
+         th:if="${errorMessageKey != null or errorMessage != null}"
+         th:text="${errorMessageKey != null ? #messages.msgOrNull(errorMessageKey) : errorMessage}">
+        Error
+    </div>
 </div>
 
 <th:block th:fragment="scripts">

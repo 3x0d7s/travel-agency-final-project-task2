@@ -1,0 +1,23 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${POSTGRESQL_DB_URL}
+    username: ${POSTGRESQL_DB_USERNAME}
+    password: ${POSTGRESQL_DB_PASSWORD}
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    validate-migration-naming: true
+    baseline-on-migrate: true
+    default-schema: public
+    table: flyway_schema_history
+    locations: classpath:db/migrations/common
+
+logging:
+  level:
+    com.epam.finaltask.aspect.ApplicationLoggingAspect: INFO

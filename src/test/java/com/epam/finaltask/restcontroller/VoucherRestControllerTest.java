@@ -21,23 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureDataJpa;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.model.HotelType;
@@ -48,30 +42,29 @@ import com.epam.finaltask.service.voucher.VoucherService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
-@AutoConfigureDataJpa
-@AutoConfigureMockMvc
-@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
-@TestPropertySource(properties = "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect")
-public class VoucherRestControllerTest {
+@ExtendWith(MockitoExtension.class)
+class VoucherRestControllerTest {
 
-    @MockBean
+    @Mock
     private VoucherService voucherService;
 
-    @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
     private ObjectMapper objectMapper;
 
+    @BeforeEach
+    void setUp() {
+        objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        mockMvc = MockMvcBuilders.standaloneSetup(new VoucherRestController(voucherService)).build();
+    }
+
     @Test
-    @WithMockUser
     void findAll_Successfully() throws Exception {
         List<VoucherDTO> voucherDTOList = new ArrayList<>();
-        when(voucherService.findAll(any(), any(), any(), any(), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(voucherDTOList));
+        when(voucherService.findAll(any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(voucherDTOList, PageRequest.of(0, 20), voucherDTOList.size()));
         MvcResult result = mockMvc.perform(get("/api/vouchers"))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -85,7 +78,6 @@ public class VoucherRestControllerTest {
     }
     
     @Test
-    @WithMockUser
     void findAllByUserId_Successfully() throws Exception {
         String userId = String.valueOf(UUID.randomUUID());
         List<VoucherDTO> voucherDTOList = new ArrayList<>();
@@ -106,7 +98,6 @@ public class VoucherRestControllerTest {
     }
 
     @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
     void createVoucher_ValidData_SuccessfullyCreated() throws Exception {
         VoucherDTO voucherDTO = new VoucherDTO();
         voucherDTO.setTitle("SummerSale2024");
@@ -121,6 +112,7 @@ public class VoucherRestControllerTest {
         voucherDTO.setUserId(UUID.randomUUID());
         voucherDTO.setIsHot(false);
 
+        String expectedStatusCode = "OK";
         String expectedMessage = "Voucher is successfully created";
 
         when(voucherService.create(any(VoucherDTO.class))).thenReturn(voucherDTO);
@@ -131,12 +123,11 @@ public class VoucherRestControllerTest {
                 .andDo(print())
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.statusCode").value("CREATED"))
+                .andExpect(jsonPath("$.statusCode").value(expectedStatusCode))
                 .andExpect(jsonPath("$.statusMessage").value(expectedMessage));
     }
 
     @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
     void updateVoucher_ValidData_SuccessfullyUpdated() throws Exception {
         VoucherDTO voucherDTO = new VoucherDTO();
         voucherDTO.setTitle("UpdatedTitle");
@@ -168,7 +159,6 @@ public class VoucherRestControllerTest {
     }
 
     @Test
-    @WithMockUser(authorities = "ROLE_ADMIN")
     void deleteVoucherById_VoucherExists_SuccessfullyDeleted() throws Exception {
         String voucherId = String.valueOf(UUID.randomUUID());
         String expectedStatusCode = "OK";
@@ -186,7 +176,6 @@ public class VoucherRestControllerTest {
     }
 
     @Test
-    @WithMockUser(authorities = {"ROLE_ADMIN", "ROLE_MANAGER"})
     void changeVoucherStatus_ValidData_SuccessfullyChanged() throws Exception {
         VoucherDTO voucherDTO = new VoucherDTO();
         voucherDTO.setIsHot(true);

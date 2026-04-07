@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('Manager Voucher Actions')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{manager.vouchers.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 m-0">Manager: Voucher Actions</h1>
-        <a th:href="@{/manager/dashboard}" class="btn btn-outline-secondary">Back to dashboard</a>
+        <h1 class="h3 m-0" th:text="#{manager.vouchers.title}">Manager: Voucher Actions</h1>
+        <a th:href="@{/manager/dashboard}" class="btn btn-outline-secondary" th:text="#{manager.vouchers.back}">Back to dashboard</a>
     </div>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
@@ -14,49 +14,57 @@
     <table class="table table-bordered align-middle">
         <thead>
         <tr>
-            <th>Title</th>
-            <th>Status</th>
-            <th>Hot</th>
-            <th>Set hot</th>
-            <th>Change status</th>
+            <th th:text="#{manager.vouchers.table.title}">Title</th>
+            <th th:text="#{manager.vouchers.table.status}">Status</th>
+            <th th:text="#{manager.vouchers.table.hot}">Hot</th>
+            <th th:text="#{manager.vouchers.table.setHot}">Set hot</th>
+            <th th:text="#{manager.vouchers.table.changeStatus}">Change status</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="voucher : ${vouchers}">
             <td th:text="${voucher.title}">Voucher</td>
-            <td th:text="${voucher.status}">REGISTERED</td>
+            <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}">REGISTERED</td>
             <td>
-                <span class="badge text-bg-warning" th:if="${voucher.isHot}">HOT</span>
-                <span class="text-muted" th:unless="${voucher.isHot}">No</span>
+                <span class="badge text-bg-warning" th:if="${voucher.isHot}" th:text="#{catalog.hot.yes}">HOT</span>
+                <span class="text-muted" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>
             </td>
             <td>
                 <div class="d-flex gap-2">
                     <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/hot'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="hidden" name="isHot" value="true">
-                        <button class="btn btn-sm btn-warning" type="submit">Make hot</button>
+                        <button class="btn btn-sm btn-warning" type="submit" th:text="#{manager.vouchers.hot.make}">Make hot</button>
                     </form>
                     <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/hot'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="hidden" name="isHot" value="false">
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">Unset</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="#{manager.vouchers.hot.unset}">Unset</button>
                     </form>
                 </div>
             </td>
             <td>
-                <form class="d-flex gap-2" th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
-                    <select class="form-select form-select-sm" name="status">
-                        <option th:each="statusOption : ${statusOptions}"
-                                th:value="${statusOption}"
-                                th:text="${statusOption}"
-                                th:selected="${voucher.status == statusOption.name()}">
-                            STATUS
-                        </option>
-                    </select>
-                    <button class="btn btn-sm btn-primary" type="submit">Apply</button>
-                </form>
+                <div class="d-flex gap-2" th:if="${voucher.status == 'REGISTERED'}">
+                    <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" value="PAID">
+                        <button class="btn btn-sm btn-outline-success" type="submit" th:text="#{manager.vouchers.pay}">Mark paid</button>
+                    </form>
+                    <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" value="CANCELED">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{manager.vouchers.cancel}">Cancel voucher</button>
+                    </form>
+                </div>
+                <span class="text-muted"
+                      th:unless="${voucher.status == 'REGISTERED'}"
+                      th:text="#{manager.vouchers.status.notAvailable}">
+                    No actions available
+                </span>
             </td>
         </tr>
         <tr th:if="${#lists.isEmpty(vouchers)}">
-            <td colspan="5" class="text-center text-muted">No vouchers found.</td>
+            <td colspan="5" class="text-center text-muted" th:text="#{manager.vouchers.empty}">No vouchers found.</td>
         </tr>
         </tbody>
     </table>

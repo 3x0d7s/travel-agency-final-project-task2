@@ -1,6 +1,0 @@
-spring:
-  config:
-    activate:
-      on-profile: inmemory-auth
-
-# In-memory users are configured in InMemoryAuthenticationProviderConfig.

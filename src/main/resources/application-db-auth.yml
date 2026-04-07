@@ -1,6 +1,0 @@
-spring:
-  config:
-    activate:
-      on-profile: db-auth
-
-# DB-backed authentication is active via profile-aware beans.

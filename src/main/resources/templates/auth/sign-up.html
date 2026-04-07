@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head('Sign Up')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{auth.signUp.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container py-5" style="max-width: 700px;">
-    <h2 class="mb-4">Create Account</h2>
+    <h2 class="mb-4" th:text="#{auth.signUp.title}">Create Account</h2>
 
     <form th:action="@{/auth/sign-up}" th:object="${createUser}" method="post">
         <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
@@ -13,55 +13,55 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="firstname">First name</label>
+                <label class="form-label" for="firstname" th:text="#{auth.signUp.firstName}">First name</label>
                 <input class="form-control" id="firstname" th:field="*{firstname}" type="text" required>
                 <div class="text-danger small mt-1" th:errors="*{firstname}"></div>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="lastname">Last name</label>
+                <label class="form-label" for="lastname" th:text="#{auth.signUp.lastName}">Last name</label>
                 <input class="form-control" id="lastname" th:field="*{lastname}" type="text" required>
                 <div class="text-danger small mt-1" th:errors="*{lastname}"></div>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label" for="username">Username</label>
+            <label class="form-label" for="username" th:text="#{auth.signUp.username}">Username</label>
             <input class="form-control" id="username" th:field="*{username}" type="text" required>
             <div class="text-danger small mt-1" th:errors="*{username}"></div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label" for="email">Email</label>
+            <label class="form-label" for="email" th:text="#{auth.signUp.email}">Email</label>
             <input class="form-control" id="email" th:field="*{email}" type="email" required>
             <div class="text-danger small mt-1" th:errors="*{email}"></div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label" for="phoneNumber">Phone number (optional)</label>
+            <label class="form-label" for="phoneNumber" th:text="#{auth.signUp.phoneNumber}">Phone number (optional)</label>
             <input class="form-control" id="phoneNumber" th:field="*{phoneNumber}" type="text">
             <div class="text-danger small mt-1" th:errors="*{phoneNumber}"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="password">Password</label>
+                <label class="form-label" for="password" th:text="#{auth.signUp.password}">Password</label>
                 <input class="form-control" id="password" th:field="*{password}" type="password" required>
                 <div class="text-danger small mt-1" th:errors="*{password}"></div>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="repeatPassword">Repeat password</label>
+                <label class="form-label" for="repeatPassword" th:text="#{auth.signUp.repeatPassword}">Repeat password</label>
                 <input class="form-control" id="repeatPassword" th:field="*{repeatPassword}" type="password" required>
                 <div class="text-danger small mt-1" th:errors="*{repeatPassword}"></div>
             </div>
         </div>
         <div class="text-danger small mb-3" th:errors="*{passwordMatch}"></div>
 
-        <button class="btn btn-primary w-100" type="submit">Sign Up</button>
+        <button class="btn btn-primary w-100" type="submit" th:text="#{auth.signUp.submit}">Sign Up</button>
     </form>
 
     <div class="mt-3 text-center">
-        <span>Already have an account?</span>
-        <a th:href="@{/auth/sign-in}">Sign in</a>
+        <span th:text="#{auth.signUp.haveAccount}">Already have an account?</span>
+        <a th:href="@{/auth/sign-in}" th:text="#{auth.signUp.signIn}">Sign in</a>
     </div>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
