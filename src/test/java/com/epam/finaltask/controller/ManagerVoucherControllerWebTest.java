@@ -21,6 +21,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 
 @WebMvcTest(ManagerVoucherController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -74,5 +76,28 @@ class ManagerVoucherControllerWebTest {
                         .param("isHot", "true"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/manager/vouchers"));
+    }
+
+    @Test
+    void changeStatus_Success_RedirectsWithSuccessFlash() throws Exception {
+        mockMvc.perform(post("/manager/vouchers/voucher-1/status")
+                        .with(csrf())
+                        .param("status", VoucherStatus.PAID.name()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/manager/vouchers"))
+                .andExpect(flash().attribute("successMessageKey", "manager.voucher.status.updated"));
+    }
+
+    @Test
+    void changeStatus_Failure_RedirectsWithErrorFlash() throws Exception {
+        doThrow(new IllegalArgumentException("bad status"))
+                .when(voucherService).changeStatus("voucher-1", VoucherStatus.CANCELED);
+
+        mockMvc.perform(post("/manager/vouchers/voucher-1/status")
+                        .with(csrf())
+                        .param("status", VoucherStatus.CANCELED.name()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/manager/vouchers"))
+                .andExpect(flash().attribute("errorMessageKey", "manager.voucher.status.failed"));
     }
 }
