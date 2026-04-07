@@ -251,4 +251,42 @@ class VoucherServiceImplTest {
         verify(voucherRepository).save(captor.capture());
         assertEquals(VoucherStatus.REGISTERED, captor.getValue().getStatus());
     }
+
+    @Test
+    void create_NegativePrice_ThrowsException() {
+        VoucherDTO dto = new VoucherDTO();
+        Voucher mapped = new Voucher();
+        mapped.setTitle("Bad voucher");
+        mapped.setPrice(-1.0);
+        mapped.setTourType(TourType.ADVENTURE);
+        mapped.setTransferType(TransferType.PLANE);
+        mapped.setHotelType(HotelType.THREE_STARS);
+        mapped.setStatus(VoucherStatus.REGISTERED);
+
+        when(voucherMapper.toVoucher(dto)).thenReturn(mapped);
+
+        assertThrows(IllegalArgumentException.class, () -> voucherService.create(dto));
+    }
+
+    @Test
+    void update_NegativePrice_ThrowsException() {
+        String voucherId = UUID.randomUUID().toString();
+        Voucher existing = new Voucher();
+        existing.setId(UUID.fromString(voucherId));
+        existing.setTitle("Voucher");
+        existing.setPrice(100.0);
+        existing.setTourType(TourType.ADVENTURE);
+        existing.setTransferType(TransferType.PLANE);
+        existing.setHotelType(HotelType.THREE_STARS);
+        existing.setStatus(VoucherStatus.REGISTERED);
+
+        VoucherDTO updateDto = new VoucherDTO();
+        Voucher updates = new Voucher();
+        updates.setPrice(-10.0);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(existing));
+        when(voucherMapper.toVoucher(updateDto)).thenReturn(updates);
+
+        assertThrows(IllegalArgumentException.class, () -> voucherService.update(voucherId, updateDto));
+    }
 }
