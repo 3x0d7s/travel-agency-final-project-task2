@@ -1,0 +1,30 @@
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:h2:mem:travel_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: sa
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: true
+    validate-migration-naming: true
+    locations: classpath:db/migrations/common,classpath:db/migrations/test-data
+  sql:
+    init:
+      mode: never
+
+application:
+  logging:
+    aop:
+      enabled: false
+
+logging:
+  level:
+    com.epam.finaltask.aspect.ApplicationLoggingAspect: WARN
