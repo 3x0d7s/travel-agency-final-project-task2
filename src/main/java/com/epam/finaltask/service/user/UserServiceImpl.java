@@ -25,6 +25,8 @@ public class UserServiceImpl implements UserService {
 			Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s])(?!.*\\s).{8,100}$");
 	private static final Pattern EMAIL_FORMAT =
 			Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+	private static final Pattern PHONE_FORMAT =
+			Pattern.compile("^\\+?[0-9\\-()\\s]{7,20}$");
 
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
@@ -77,13 +79,27 @@ public class UserServiceImpl implements UserService {
 	@Transactional
 	@Override
 	public UserDTO updateUser(String username, UserDTO userDTO) {
+		if (username == null || username.isBlank()) {
+			throw new IllegalArgumentException("Username cannot be empty.");
+		}
+		if (userDTO == null) {
+			throw new IllegalArgumentException("User update payload cannot be null.");
+		}
+
 		User user = userRepository.findUserByUsername(username)
 				.orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
 		if (userDTO.getPhoneNumber() != null) {
+			String phone = userDTO.getPhoneNumber().trim();
+			if (!phone.isEmpty() && !PHONE_FORMAT.matcher(phone).matches()) {
+				throw new IllegalArgumentException("Phone number format is invalid.");
+			}
 			user.setPhoneNumber(userDTO.getPhoneNumber());
 		}
 		if (userDTO.getBalance() != null) {
+			if (userDTO.getBalance() < 0) {
+				throw new IllegalArgumentException("Balance cannot be negative.");
+			}
 			user.setBalance(BigDecimal.valueOf(userDTO.getBalance()));
 		}
 

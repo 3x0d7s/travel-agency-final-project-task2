@@ -180,4 +180,46 @@ public class UserServiceImplTest {
     verify(userRepository, times(1)).save(any(User.class));
   }
 
+  @Test
+  void updateUser_InvalidPhone_ThrowsException() {
+    User user = new User();
+    user.setUsername("traveler");
+    when(userRepository.findUserByUsername("traveler")).thenReturn(Optional.of(user));
+
+    UserDTO update = new UserDTO();
+    update.setPhoneNumber("bad-phone");
+
+    assertThrows(IllegalArgumentException.class, () -> userService.updateUser("traveler", update));
+  }
+
+  @Test
+  void updateUser_NegativeBalance_ThrowsException() {
+    User user = new User();
+    user.setUsername("traveler");
+    when(userRepository.findUserByUsername("traveler")).thenReturn(Optional.of(user));
+
+    UserDTO update = new UserDTO();
+    update.setBalance(-1.0);
+
+    assertThrows(IllegalArgumentException.class, () -> userService.updateUser("traveler", update));
+  }
+
+  @Test
+  void updateUser_ValidPayload_UpdatesPhoneAndBalance() {
+    User user = new User();
+    user.setUsername("traveler");
+    when(userRepository.findUserByUsername("traveler")).thenReturn(Optional.of(user));
+    when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(userMapper.toUserDTO(any(User.class))).thenReturn(new UserDTO());
+
+    UserDTO update = new UserDTO();
+    update.setPhoneNumber("+380501112233");
+    update.setBalance(123.45);
+
+    userService.updateUser("traveler", update);
+
+    assertEquals("+380501112233", user.getPhoneNumber());
+    assertEquals(0, java.math.BigDecimal.valueOf(123.45).compareTo(user.getBalance()));
+  }
+
 }
