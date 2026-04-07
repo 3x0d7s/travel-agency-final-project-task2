@@ -18,4 +18,5 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
   flyway:
     enabled: true
+    validate-migration-naming: true
     locations: classpath:db/migrations/common,classpath:db/migrations/dev-data

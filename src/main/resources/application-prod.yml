@@ -12,6 +12,7 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+    validate-migration-naming: true
     baseline-on-migrate: true
     default-schema: public
     table: flyway_schema_history
