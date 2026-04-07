@@ -1,4 +1,4 @@
-package com.epam.finaltask.exceptionHandler;
+package com.epam.finaltask.exception;
 
 import java.util.Locale;
 

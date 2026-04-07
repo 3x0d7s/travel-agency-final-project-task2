@@ -1,4 +1,4 @@
-package com.epam.finaltask.exceptionHandler;
+package com.epam.finaltask.exception;
 
 import com.epam.finaltask.dto.api.ApiResponse;
 import org.springframework.http.HttpStatus;
