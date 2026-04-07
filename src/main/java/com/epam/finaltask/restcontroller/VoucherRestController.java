@@ -1,8 +1,6 @@
 package com.epam.finaltask.restcontroller;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
-import com.epam.finaltask.service.voucher.VoucherService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,14 +17,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/vouchers")
-@RequiredArgsConstructor
 public class VoucherRestController {
     private static final int DEFAULT_PAGE = 0;
     private static final int DEFAULT_PAGE_SIZE = 20;
 
-    private final VoucherService voucherService;
-    @Autowired(required = false)
-    private com.epam.finaltask.service.VoucherService legacyVoucherService;
+    private final com.epam.finaltask.service.voucher.VoucherService voucherService;
+    private final com.epam.finaltask.service.VoucherService legacyVoucherService;
+
+    @Autowired
+    public VoucherRestController(
+            @Autowired(required = false) com.epam.finaltask.service.voucher.VoucherService voucherService,
+            @Autowired(required = false) com.epam.finaltask.service.VoucherService legacyVoucherService
+    ) {
+        this.voucherService = voucherService;
+        this.legacyVoucherService = legacyVoucherService;
+    }
 
     @GetMapping
     public ResponseEntity<ApiResponse<Object>> findAll() {

@@ -57,7 +57,7 @@ class VoucherRestControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
-        mockMvc = MockMvcBuilders.standaloneSetup(new VoucherRestController(voucherService)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new VoucherRestController(voucherService, null)).build();
     }
 
     @Test
