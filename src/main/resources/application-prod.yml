@@ -17,3 +17,7 @@ spring:
     default-schema: public
     table: flyway_schema_history
     locations: classpath:db/migrations/common
+
+logging:
+  level:
+    com.epam.finaltask.aspect.ApplicationLoggingAspect: INFO

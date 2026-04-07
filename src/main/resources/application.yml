@@ -20,4 +20,11 @@ application:
       secret-key: ${JWT_SECRET_KEY:ZGV2LWp3dC1zZWNyZXQta2V5LTMyLWJ5dGVzLWxvbmchIQ==}
       expiration: ${JWT_TOKEN_EPXIRATION_DATE:86400000}
       refresh-token.expiration: ${JWT_REFRESH_EPXIRATION_DATE:604800000}
+  logging:
+    aop:
+      enabled: true
+
+logging:
+  pattern:
+    level: "%5p [req:%X{requestId:-}]"
 

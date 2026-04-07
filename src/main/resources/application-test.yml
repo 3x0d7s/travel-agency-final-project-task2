@@ -19,3 +19,12 @@ spring:
   sql:
     init:
       mode: never
+
+application:
+  logging:
+    aop:
+      enabled: false
+
+logging:
+  level:
+    com.epam.finaltask.aspect.ApplicationLoggingAspect: WARN
