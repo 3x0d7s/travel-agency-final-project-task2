@@ -12,6 +12,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -49,5 +50,18 @@ class SecurityAccessWebTest {
     void managerDashboard_WithManagerRole_Ok() throws Exception {
         mockMvc.perform(get("/manager/dashboard"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void userDashboard_Anonymous_RedirectsToSignIn() throws Exception {
+        mockMvc.perform(get("/user/dashboard"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/auth/sign-in"));
+    }
+
+    @Test
+    void apiVouchers_Anonymous_Unauthorized() throws Exception {
+        mockMvc.perform(get("/api/vouchers"))
+                .andExpect(status().isUnauthorized());
     }
 }
