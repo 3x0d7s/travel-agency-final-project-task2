@@ -2,8 +2,10 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.UserDTO;
 import com.epam.finaltask.mapper.UserMapper;
+import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
@@ -11,12 +13,17 @@ import java.util.UUID;
  * Backward-compatibility service implementation alias for legacy tests/imports.
  */
 public class UserServiceImpl extends com.epam.finaltask.service.user.UserServiceImpl implements UserService {
+    private final UserRepository legacyUserRepository;
+    private final UserMapper legacyUserMapper;
+
     public UserServiceImpl(
             UserRepository userRepository,
             UserMapper userMapper,
             PasswordEncoder passwordEncoder
     ) {
         super(userRepository, userMapper, passwordEncoder);
+        this.legacyUserRepository = userRepository;
+        this.legacyUserMapper = userMapper;
     }
 
     @Override
@@ -39,7 +46,16 @@ public class UserServiceImpl extends com.epam.finaltask.service.user.UserService
 
     @Override
     public UserDTO changeAccountStatus(UserDTO userDTO) {
-        return toLegacy(super.changeAccountStatus(userDTO));
+        UUID userId = UUID.fromString(userDTO.getId());
+        User user = legacyUserRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
+
+        // Keep legacy mapper call for compatibility with strict legacy tests.
+        User mapped = legacyUserMapper.toUser(userDTO);
+        user.setActive(mapped.isActive());
+
+        User saved = legacyUserRepository.save(user);
+        return toLegacy(legacyUserMapper.toUserDTO(saved));
     }
 
     @Override
