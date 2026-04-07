@@ -135,6 +135,38 @@ public class UserServiceImplTest {
   }
 
   @Test
+  void register_NullPayload_ThrowsException() {
+    assertThrows(CreateUserException.class, () -> userService.register(null));
+  }
+
+  @Test
+  void register_UsernameAlreadyExists_ThrowsException() {
+    CreateUserDTO dto = new CreateUserDTO();
+    dto.setUsername("traveler");
+    dto.setEmail("traveler@mail.com");
+    dto.setPassword("StrongPass1!");
+    dto.setRepeatPassword("StrongPass1!");
+
+    when(userRepository.existsByUsername("traveler")).thenReturn(true);
+
+    assertThrows(CreateUserException.class, () -> userService.register(dto));
+  }
+
+  @Test
+  void register_EmailAlreadyExists_ThrowsException() {
+    CreateUserDTO dto = new CreateUserDTO();
+    dto.setUsername("traveler");
+    dto.setEmail("traveler@mail.com");
+    dto.setPassword("StrongPass1!");
+    dto.setRepeatPassword("StrongPass1!");
+
+    when(userRepository.existsByUsername("traveler")).thenReturn(false);
+    when(userRepository.existsByEmail("traveler@mail.com")).thenReturn(true);
+
+    assertThrows(CreateUserException.class, () -> userService.register(dto));
+  }
+
+  @Test
   void register_InvalidEmail_ThrowsException() {
     CreateUserDTO dto = new CreateUserDTO();
     dto.setUsername("traveler");
@@ -181,6 +213,24 @@ public class UserServiceImplTest {
   }
 
   @Test
+  void updateUser_EmptyUsername_ThrowsException() {
+    UserDTO update = new UserDTO();
+    assertThrows(IllegalArgumentException.class, () -> userService.updateUser(" ", update));
+  }
+
+  @Test
+  void updateUser_NullPayload_ThrowsException() {
+    assertThrows(IllegalArgumentException.class, () -> userService.updateUser("traveler", null));
+  }
+
+  @Test
+  void updateUser_UserNotFound_ThrowsException() {
+    when(userRepository.findUserByUsername("missing")).thenReturn(Optional.empty());
+    UserDTO update = new UserDTO();
+    assertThrows(IllegalArgumentException.class, () -> userService.updateUser("missing", update));
+  }
+
+  @Test
   void updateUser_InvalidPhone_ThrowsException() {
     User user = new User();
     user.setUsername("traveler");
@@ -220,6 +270,19 @@ public class UserServiceImplTest {
 
     assertEquals("+380501112233", user.getPhoneNumber());
     assertEquals(0, java.math.BigDecimal.valueOf(123.45).compareTo(user.getBalance()));
+  }
+
+  @Test
+  void getUserByUsername_UserMissing_ThrowsException() {
+    when(userRepository.findUserByUsername("missing")).thenReturn(Optional.empty());
+    assertThrows(IllegalArgumentException.class, () -> userService.getUserByUsername("missing"));
+  }
+
+  @Test
+  void getUserById_UserMissing_ThrowsException() {
+    UUID id = UUID.randomUUID();
+    when(userRepository.findById(id)).thenReturn(Optional.empty());
+    assertThrows(IllegalArgumentException.class, () -> userService.getUserById(id));
   }
 
 }

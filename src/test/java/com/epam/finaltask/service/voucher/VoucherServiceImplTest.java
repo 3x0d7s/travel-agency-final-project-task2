@@ -20,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -94,6 +95,50 @@ class VoucherServiceImplTest {
     }
 
     @Test
+    void order_AlreadyOwnedByAnotherUser_ThrowsException() {
+        String voucherId = UUID.randomUUID().toString();
+        String userId = UUID.randomUUID().toString();
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.REGISTERED);
+        voucher.setUser(owner);
+
+        User requester = new User();
+        requester.setId(UUID.fromString(userId));
+        requester.setRole(Role.USER);
+        requester.setActive(true);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(requester));
+
+        assertThrows(IllegalStateException.class, () -> voucherService.order(voucherId, userId));
+    }
+
+    @Test
+    void order_NotRegisteredVoucher_ThrowsException() {
+        String voucherId = UUID.randomUUID().toString();
+        String userId = UUID.randomUUID().toString();
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.PAID);
+
+        User user = new User();
+        user.setId(UUID.fromString(userId));
+        user.setRole(Role.USER);
+        user.setActive(true);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
+
+        assertThrows(IllegalStateException.class, () -> voucherService.order(voucherId, userId));
+    }
+
+    @Test
     void changeStatus_InvalidTransition_ThrowsException() {
         String voucherId = UUID.randomUUID().toString();
 
@@ -141,6 +186,23 @@ class VoucherServiceImplTest {
         voucherService.changeStatus(voucherId, VoucherStatus.CANCELED);
 
         assertEquals(VoucherStatus.CANCELED, voucher.getStatus());
+    }
+
+    @Test
+    void changeStatus_SameStatusForPaid_IsAllowed() {
+        String voucherId = UUID.randomUUID().toString();
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.PAID);
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
+
+        voucherService.changeStatus(voucherId, VoucherStatus.PAID);
+
+        assertEquals(VoucherStatus.PAID, voucher.getStatus());
     }
 
     @Test
@@ -253,6 +315,11 @@ class VoucherServiceImplTest {
     }
 
     @Test
+    void create_NullPayload_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> voucherService.create(null));
+    }
+
+    @Test
     void create_NegativePrice_ThrowsException() {
         VoucherDTO dto = new VoucherDTO();
         Voucher mapped = new Voucher();
@@ -266,6 +333,36 @@ class VoucherServiceImplTest {
         when(voucherMapper.toVoucher(dto)).thenReturn(mapped);
 
         assertThrows(IllegalArgumentException.class, () -> voucherService.create(dto));
+    }
+
+    @Test
+    void create_NullIsHot_SetsFalseByDefault() {
+        VoucherDTO dto = new VoucherDTO();
+        dto.setTitle("Default hot");
+        dto.setPrice(120.0);
+        dto.setTourType(TourType.ADVENTURE.name());
+        dto.setTransferType(TransferType.PLANE.name());
+        dto.setHotelType(HotelType.THREE_STARS.name());
+        dto.setStatus(VoucherStatus.REGISTERED.name());
+        dto.setIsHot(null);
+
+        Voucher mapped = new Voucher();
+        mapped.setTitle(dto.getTitle());
+        mapped.setPrice(dto.getPrice());
+        mapped.setTourType(TourType.ADVENTURE);
+        mapped.setTransferType(TransferType.PLANE);
+        mapped.setHotelType(HotelType.THREE_STARS);
+        mapped.setStatus(VoucherStatus.REGISTERED);
+
+        when(voucherMapper.toVoucher(dto)).thenReturn(mapped);
+        when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
+
+        voucherService.create(dto);
+
+        ArgumentCaptor<Voucher> captor = ArgumentCaptor.forClass(Voucher.class);
+        verify(voucherRepository).save(captor.capture());
+        assertEquals(false, captor.getValue().isHot());
     }
 
     @Test
@@ -288,5 +385,29 @@ class VoucherServiceImplTest {
         when(voucherMapper.toVoucher(updateDto)).thenReturn(updates);
 
         assertThrows(IllegalArgumentException.class, () -> voucherService.update(voucherId, updateDto));
+    }
+
+    @Test
+    void update_NullPayload_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> voucherService.update(UUID.randomUUID().toString(), null));
+    }
+
+    @Test
+    void changeHotStatus_NullPayload_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> voucherService.changeHotStatus(UUID.randomUUID().toString(), null));
+    }
+
+    @Test
+    void findAllByUserId_MapsEntitiesToDtos() {
+        String userId = UUID.randomUUID().toString();
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.randomUUID());
+        VoucherDTO dto = new VoucherDTO();
+        dto.setId(voucher.getId().toString());
+
+        when(voucherRepository.findAllByUserId(UUID.fromString(userId))).thenReturn(List.of(voucher));
+        when(voucherMapper.toVoucherDTO(voucher)).thenReturn(dto);
+
+        assertEquals(1, voucherService.findAllByUserId(userId).size());
     }
 }
