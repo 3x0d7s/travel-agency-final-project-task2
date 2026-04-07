@@ -1,5 +1,6 @@
 package com.epam.finaltask.exceptionHandler;
 
+import com.epam.finaltask.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import org.springframework.security.access.AccessDeniedException;
