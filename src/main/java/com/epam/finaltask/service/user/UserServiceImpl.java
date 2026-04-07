@@ -2,6 +2,7 @@ package com.epam.finaltask.service.user;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import com.epam.finaltask.dto.user.CreateUserDTO;
 import com.epam.finaltask.dto.user.UserDTO;
@@ -20,6 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Service
 public class UserServiceImpl implements UserService {
+	private static final Pattern PASSWORD_POLICY =
+			Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s])(?!.*\\s).{8,100}$");
+	private static final Pattern EMAIL_FORMAT =
+			Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
 	private final PasswordEncoder passwordEncoder;
@@ -34,10 +40,24 @@ public class UserServiceImpl implements UserService {
 		if (createUser.getUsername() == null || createUser.getUsername().isBlank()) {
 			throw new CreateUserException("Username cannot be empty.");
 		}
+		if (createUser.getUsername().length() < 3 || createUser.getUsername().length() > 100) {
+			throw new CreateUserException("Username length must be between 3 and 100 characters.");
+		}
+		if (createUser.getEmail() == null || createUser.getEmail().isBlank()) {
+			throw new CreateUserException("Email cannot be empty.");
+		}
+		if (!EMAIL_FORMAT.matcher(createUser.getEmail()).matches()) {
+			throw new CreateUserException("Email format is invalid.");
+		}
 
 		if (createUser.getPassword() == null || createUser.getRepeatPassword() == null
 				|| !createUser.getPassword().equals(createUser.getRepeatPassword())) {
 			throw new CreateUserException("New password doesn't match with the repeated one.");
+		}
+		if (!PASSWORD_POLICY.matcher(createUser.getPassword()).matches()) {
+			throw new CreateUserException(
+					"Password must be 8-100 chars and include upper/lower case letters, number, special character, and no spaces."
+			);
 		}
 
 		if (userRepository.existsByUsername(createUser.getUsername())) {

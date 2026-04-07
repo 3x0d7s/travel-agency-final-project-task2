@@ -2,6 +2,7 @@ package com.epam.finaltask.service.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
@@ -18,7 +19,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.epam.finaltask.dto.user.CreateUserDTO;
 import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.exception.CreateUserException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
@@ -118,6 +121,63 @@ public class UserServiceImplTest {
 
     verify(userRepository, times(1)).findById(id);
     verify(userMapper, times(1)).toUserDTO(any(User.class));
+  }
+
+  @Test
+  void register_WeakPassword_ThrowsException() {
+    CreateUserDTO dto = new CreateUserDTO();
+    dto.setUsername("traveler");
+    dto.setEmail("traveler@mail.com");
+    dto.setPassword("weakpass");
+    dto.setRepeatPassword("weakpass");
+
+    assertThrows(CreateUserException.class, () -> userService.register(dto));
+  }
+
+  @Test
+  void register_InvalidEmail_ThrowsException() {
+    CreateUserDTO dto = new CreateUserDTO();
+    dto.setUsername("traveler");
+    dto.setEmail("invalid-email");
+    dto.setPassword("StrongPass1!");
+    dto.setRepeatPassword("StrongPass1!");
+
+    assertThrows(CreateUserException.class, () -> userService.register(dto));
+  }
+
+  @Test
+  void register_ValidPayload_EncodesPasswordAndSavesUser() throws Exception {
+    CreateUserDTO dto = new CreateUserDTO();
+    dto.setUsername("traveler");
+    dto.setEmail("traveler@mail.com");
+    dto.setPassword("StrongPass1!");
+    dto.setRepeatPassword("StrongPass1!");
+
+    User mapped = new User();
+    mapped.setUsername("traveler");
+    mapped.setEmail("traveler@mail.com");
+
+    User saved = new User();
+    saved.setUsername("traveler");
+    saved.setEmail("traveler@mail.com");
+    saved.setPassword("encoded-value");
+
+    UserDTO expected = new UserDTO();
+    expected.setUsername("traveler");
+
+    when(userRepository.existsByUsername("traveler")).thenReturn(false);
+    when(userRepository.existsByEmail("traveler@mail.com")).thenReturn(false);
+    when(userMapper.toUser(dto)).thenReturn(mapped);
+    when(passwordEncoder.encode("StrongPass1!")).thenReturn("encoded-value");
+    when(userRepository.save(any(User.class))).thenReturn(saved);
+    when(userMapper.toUserDTO(saved)).thenReturn(expected);
+
+    UserDTO result = userService.register(dto);
+
+    assertNotNull(result);
+    assertEquals("traveler", result.getUsername());
+    verify(passwordEncoder, times(1)).encode("StrongPass1!");
+    verify(userRepository, times(1)).save(any(User.class));
   }
 
 }
