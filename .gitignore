@@ -6,6 +6,7 @@ target/
 .env
 *.env
 /htmlReport/
+application.properties-template
 
 ### STS ###
 .apt_generated
