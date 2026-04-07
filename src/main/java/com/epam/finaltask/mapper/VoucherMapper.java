@@ -12,6 +12,7 @@ public interface VoucherMapper {
     @Mapping(target = "transferType", expression = "java(voucherDTO.getTransferType() == null ? null : com.epam.finaltask.model.TransferType.valueOf(voucherDTO.getTransferType()))")
     @Mapping(target = "hotelType", expression = "java(voucherDTO.getHotelType() == null ? null : com.epam.finaltask.model.HotelType.valueOf(voucherDTO.getHotelType()))")
     @Mapping(target = "status", expression = "java(voucherDTO.getStatus() == null ? null : com.epam.finaltask.model.VoucherStatus.valueOf(voucherDTO.getStatus()))")
+    @Mapping(target = "hot", source = "isHot")
     @Mapping(target = "user", ignore = true)
     Voucher toVoucher(VoucherDTO voucherDTO);
 
@@ -21,5 +22,6 @@ public interface VoucherMapper {
     @Mapping(target = "hotelType", expression = "java(voucher.getHotelType() == null ? null : voucher.getHotelType().name())")
     @Mapping(target = "status", expression = "java(voucher.getStatus() == null ? null : voucher.getStatus().name())")
     @Mapping(target = "userId", expression = "java(voucher.getUser() == null ? null : voucher.getUser().getId())")
+    @Mapping(target = "isHot", source = "hot")
     VoucherDTO toVoucherDTO(Voucher voucher);
 }
