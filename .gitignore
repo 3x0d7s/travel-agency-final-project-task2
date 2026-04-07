@@ -3,9 +3,9 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-
 .env
 *.env
+/htmlReport/
 
 ### STS ###
 .apt_generated
@@ -20,7 +20,7 @@ target/
 .idea
 *.iws
 *.iml
-*.ipr\
+*.ipr
 
 ### NetBeans ###
 /nbproject/private/
