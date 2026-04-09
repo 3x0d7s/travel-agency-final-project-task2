@@ -175,6 +175,14 @@ public class VoucherServiceImpl implements VoucherService {
         Voucher existing = findVoucher(id);
         Voucher updates = voucherMapper.toVoucher(voucherDTO);
 
+        updateVoucher(voucherDTO, updates, existing);
+
+        validateVoucherFields(existing);
+        Voucher savedVoucher = voucherRepository.save(existing);
+        return voucherMapper.toVoucherDTO(savedVoucher);
+    }
+
+    private void updateVoucher(VoucherDTO voucherDTO, Voucher updates, Voucher existing) {
         if (updates.getTitle() != null) {
             existing.setTitle(updates.getTitle());
         }
@@ -209,10 +217,6 @@ public class VoucherServiceImpl implements VoucherService {
             User user = findUser(voucherDTO.getUserId());
             existing.setUser(user);
         }
-
-        validateVoucherFields(existing);
-        Voucher savedVoucher = voucherRepository.save(existing);
-        return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
     @Transactional
@@ -277,7 +281,12 @@ public class VoucherServiceImpl implements VoucherService {
                 .and(VoucherSpecification.hasHotelType(hotelType))
                 .and(VoucherSpecification.hasMaxPrice(maxPrice));
 
-        return voucherRepository.findAll(spec, pageable)
+        return voucherRepository
+                .findAll(spec, pageable)
                 .map(voucherMapper::toVoucherDTO);
+    }
+
+    public Page<VoucherDTO> findAll(TourType tourType, Pageable pageable) {
+        return findAll(tourType, null, null, null,  pageable);
     }
 }

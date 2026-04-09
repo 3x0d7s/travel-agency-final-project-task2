@@ -35,6 +35,16 @@ public class UserServiceImpl implements UserService {
 	@Transactional
 	@Override
 	public UserDTO register(CreateUserDTO createUser) throws CreateUserException {
+		validateCreateUserDTO(createUser);
+
+		User user = userMapper.toUser(createUser);
+		user.setPassword(passwordEncoder.encode(createUser.getPassword()));
+		User savedUser = userRepository.save(user);
+
+		return userMapper.toUserDTO(savedUser);
+	}
+
+	private void validateCreateUserDTO(CreateUserDTO createUser) throws CreateUserException {
 		if (createUser == null) {
 			throw new CreateUserException("User payload cannot be null.");
 		}
@@ -68,12 +78,6 @@ public class UserServiceImpl implements UserService {
 		if (userRepository.existsByEmail(createUser.getEmail())) {
 			throw new CreateUserException("User with this email already exists.");
 		}
-
-		User user = userMapper.toUser(createUser);
-		user.setPassword(passwordEncoder.encode(createUser.getPassword()));
-		User savedUser = userRepository.save(user);
-
-		return userMapper.toUserDTO(savedUser);
 	}
 
 	@Transactional
