@@ -50,31 +50,37 @@
   <table class="table table-bordered">
     <thead>
     <tr>
-      <th scope="col" th:text="#{dashboard.user.table.id}">#ID</th>
       <th scope="col" th:text="#{dashboard.user.table.title}">Voucher Title</th>
       <th scope="col" th:text="#{dashboard.user.table.description}">Description</th>
       <th scope="col" th:text="#{dashboard.user.table.price}">Price</th>
+      <th scope="col" th:text="#{dashboard.user.table.dates}">Dates</th>
       <th scope="col" th:text="#{dashboard.user.table.status}">Status</th>
-      <th scope="col" th:text="#{dashboard.user.table.action}">Action</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="voucher : ${vouchers}">
-      <td th:text="${voucher.id}"></td>
       <td th:text="${voucher.title}"></td>
-      <td th:text="${voucher.description}"></td>
+      <td class="text-muted small" th:text="${voucher.description}"></td>
       <td th:text="${#numbers.formatDecimal(voucher.price, 1, 2)}"></td>
-      <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}"></td>
       <td>
-        <form th:if="${voucher.status == 'REGISTERED'}" th:action="@{'/vouchers/' + ${voucher.id} + '/pay'}" method="post">
-          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-          <button class="btn btn-sm btn-success" type="submit" th:text="#{dashboard.user.action.pay}">Pay</button>
-        </form>
-        <span class="text-muted" th:unless="${voucher.status == 'REGISTERED'}" th:text="#{dashboard.user.action.paid}">Already paid</span>
+        <span th:if="${voucher.arrivalDate != null}">
+          <span th:text="${#temporals.format(voucher.arrivalDate, 'dd.MM.yyyy')}"></span>
+          &ndash;
+          <span th:text="${#temporals.format(voucher.evictionDate, 'dd.MM.yyyy')}"></span>
+        </span>
+        <span class="text-muted" th:unless="${voucher.arrivalDate != null}" th:text="#{dashboard.user.table.noDates}">—</span>
+      </td>
+      <td>
+        <span class="badge text-bg-secondary" th:if="${voucher.status == 'REGISTERED'}"
+              th:text="#{dashboard.user.status.awaitingConfirmation}">Awaiting confirmation</span>
+        <span class="badge text-bg-success" th:if="${voucher.status == 'PAID'}"
+              th:text="#{dashboard.user.status.confirmed}">Confirmed</span>
+        <span class="badge text-bg-danger" th:if="${voucher.status == 'CANCELED'}"
+              th:text="#{dashboard.user.status.canceled}">Canceled</span>
       </td>
     </tr>
     <tr th:if="${#lists.isEmpty(vouchers)}">
-      <td colspan="6" class="text-center text-muted" th:text="#{dashboard.user.empty}">No vouchers yet.</td>
+      <td colspan="5" class="text-center text-muted" th:text="#{dashboard.user.empty}">No vouchers yet.</td>
     </tr>
     </tbody>
   </table>
