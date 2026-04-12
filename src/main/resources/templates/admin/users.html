@@ -37,7 +37,7 @@
                     <input type="hidden" name="active" th:value="${!user.active}">
                     <button class="btn btn-sm"
                             th:classappend="${user.active} ? 'btn-outline-danger' : 'btn-outline-success'"
-                            th:text="${user.active} ? #messages.msg('admin.users.action.block') : #messages.msg('admin.users.action.unblock')}">
+                            th:text="${user.active} ? #{'admin.users.action.block'} : #{'admin.users.action.unblock'}">
                         Toggle
                     </button>
                 </form>
