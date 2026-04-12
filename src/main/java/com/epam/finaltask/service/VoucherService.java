@@ -17,8 +17,6 @@ public interface VoucherService {
 
     VoucherDTO order(String id, String userId);
 
-    VoucherDTO pay(String id, String userId);
-
     VoucherDTO update(String id, VoucherDTO voucherDTO);
 
     void delete(String voucherId);

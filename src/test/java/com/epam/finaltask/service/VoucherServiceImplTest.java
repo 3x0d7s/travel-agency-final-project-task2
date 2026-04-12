@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -66,7 +67,7 @@ class VoucherServiceImplTest {
     }
 
     @Test
-    void order_ReservationOnly_KeepsRegisteredAndDoesNotChangeBalance() {
+    void order_DeductsBalanceAndAssignsUser() {
         String voucherId = UUID.randomUUID().toString();
         String userId = UUID.randomUUID().toString();
 
@@ -85,6 +86,7 @@ class VoucherServiceImplTest {
 
         when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
         when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(mapped);
 
@@ -92,11 +94,33 @@ class VoucherServiceImplTest {
 
         assertEquals(VoucherStatus.REGISTERED, voucher.getStatus());
         assertEquals(user.getId(), voucher.getUser().getId());
-        assertEquals(BigDecimal.valueOf(500.0), user.getBalance());
+        assertEquals(BigDecimal.valueOf(350.0), user.getBalance());
     }
 
     @Test
-    void order_AlreadyOwnedByAnotherUser_ThrowsException() {
+    void order_WithInsufficientBalance_ThrowsException() {
+        String voucherId = UUID.randomUUID().toString();
+        String userId = UUID.randomUUID().toString();
+
+        Voucher voucher = new Voucher();
+        voucher.setId(UUID.fromString(voucherId));
+        voucher.setStatus(VoucherStatus.REGISTERED);
+        voucher.setPrice(999.0);
+
+        User user = new User();
+        user.setId(UUID.fromString(userId));
+        user.setRole(Role.USER);
+        user.setActive(true);
+        user.setBalance(BigDecimal.valueOf(100.0));
+
+        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
+
+        assertThrows(InsufficientBalanceException.class, () -> voucherService.order(voucherId, userId));
+    }
+
+    @Test
+    void order_AlreadyOwnedByAnyUser_ThrowsException() {
         String voucherId = UUID.randomUUID().toString();
         String userId = UUID.randomUUID().toString();
 
@@ -207,81 +231,29 @@ class VoucherServiceImplTest {
     }
 
     @Test
-    void pay_WithEnoughBalance_DeductsBalanceAndSetsPaid() {
+    void changeStatus_CancelWithUser_RefundsBalanceAndUnsetsUser() {
         String voucherId = UUID.randomUUID().toString();
-        String userId = UUID.randomUUID().toString();
+
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setBalance(BigDecimal.valueOf(100.0));
 
         Voucher voucher = new Voucher();
         voucher.setId(UUID.fromString(voucherId));
         voucher.setStatus(VoucherStatus.REGISTERED);
-        voucher.setPrice(120.0);
-
-        User user = new User();
-        user.setId(UUID.fromString(userId));
-        user.setRole(Role.USER);
-        user.setActive(true);
-        user.setBalance(BigDecimal.valueOf(300.0));
+        voucher.setPrice(200.0);
         voucher.setUser(user);
 
         when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
-        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
 
-        voucherService.pay(voucherId, userId);
+        voucherService.changeStatus(voucherId, VoucherStatus.CANCELED);
 
-        assertEquals(VoucherStatus.PAID, voucher.getStatus());
-        assertEquals(BigDecimal.valueOf(180.0), user.getBalance());
-    }
-
-    @Test
-    void pay_WithInsufficientBalance_ThrowsException() {
-        String voucherId = UUID.randomUUID().toString();
-        String userId = UUID.randomUUID().toString();
-
-        Voucher voucher = new Voucher();
-        voucher.setId(UUID.fromString(voucherId));
-        voucher.setStatus(VoucherStatus.REGISTERED);
-        voucher.setPrice(220.0);
-
-        User user = new User();
-        user.setId(UUID.fromString(userId));
-        user.setRole(Role.USER);
-        user.setActive(true);
-        user.setBalance(BigDecimal.valueOf(100.0));
-        voucher.setUser(user);
-
-        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
-        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(user));
-
-        assertThrows(InsufficientBalanceException.class, () -> voucherService.pay(voucherId, userId));
-    }
-
-    @Test
-    void pay_WithDifferentOwner_ThrowsException() {
-        String voucherId = UUID.randomUUID().toString();
-        String userId = UUID.randomUUID().toString();
-
-        Voucher voucher = new Voucher();
-        voucher.setId(UUID.fromString(voucherId));
-        voucher.setStatus(VoucherStatus.REGISTERED);
-        voucher.setPrice(80.0);
-
-        User owner = new User();
-        owner.setId(UUID.randomUUID());
-        voucher.setUser(owner);
-
-        User payer = new User();
-        payer.setId(UUID.fromString(userId));
-        payer.setRole(Role.USER);
-        payer.setActive(true);
-        payer.setBalance(BigDecimal.valueOf(500.0));
-
-        when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
-        when(userRepository.findById(UUID.fromString(userId))).thenReturn(Optional.of(payer));
-
-        assertThrows(IllegalStateException.class, () -> voucherService.pay(voucherId, userId));
+        assertEquals(VoucherStatus.CANCELED, voucher.getStatus());
+        assertEquals(BigDecimal.valueOf(300.0), user.getBalance());
+        assertNull(voucher.getUser());
     }
 
     @Test

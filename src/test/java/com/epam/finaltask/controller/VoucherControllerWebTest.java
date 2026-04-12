@@ -72,30 +72,17 @@ class VoucherControllerWebTest {
     }
 
     @Test
-    void payVoucher_AuthenticatedUser_RedirectsWithSuccessMessage() throws Exception {
-        UserDTO user = UserDTO.builder().id("user-123").username("traveler").build();
-        when(userService.getUserByUsername("traveler")).thenReturn(user);
-
-        mockMvc.perform(post("/vouchers/voucher-1/pay")
-                        .principal(authenticatedUser())
-                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/user/dashboard"))
-                .andExpect(flash().attribute("successMessageKey", "voucher.pay.success"));
-    }
-
-    @Test
-    void payVoucher_WithInsufficientBalance_RedirectsWithErrorMessage() throws Exception {
+    void orderVoucher_WithInsufficientBalance_RedirectsWithErrorMessage() throws Exception {
         UserDTO user = UserDTO.builder().id("user-123").username("traveler").build();
         when(userService.getUserByUsername("traveler")).thenReturn(user);
         doThrow(new InsufficientBalanceException("Not enough money"))
-                .when(voucherService).pay(eq("voucher-1"), eq("user-123"));
+                .when(voucherService).order(eq("voucher-1"), eq("user-123"));
 
-        mockMvc.perform(post("/vouchers/voucher-1/pay")
+        mockMvc.perform(post("/vouchers/voucher-1/order")
                         .principal(authenticatedUser())
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/user/dashboard"))
-                .andExpect(flash().attribute("errorMessageKey", "voucher.pay.insufficientBalance"));
+                .andExpect(redirectedUrl("/vouchers"))
+                .andExpect(flash().attribute("errorMessageKey", "voucher.order.insufficientBalance"));
     }
 }

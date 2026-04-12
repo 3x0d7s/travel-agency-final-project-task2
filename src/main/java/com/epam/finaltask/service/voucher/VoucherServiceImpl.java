@@ -125,40 +125,19 @@ public class VoucherServiceImpl implements VoucherService {
         User user = findUser(UUID.fromString(userId));
 
         ensureActiveUser(user);
-        if (voucher.getUser() != null && !voucher.getUser().getId().equals(user.getId())) {
+        if (voucher.getUser() != null) {
             throw new IllegalStateException("Voucher is already ordered by another user.");
-        }
-        ensureRegisteredVoucher(voucher);
-        voucher.setUser(user);
-        if (voucher.getStatus() == null) {
-            voucher.setStatus(VoucherStatus.REGISTERED);
-        }
-
-        Voucher savedVoucher = voucherRepository.save(voucher);
-        return voucherMapper.toVoucherDTO(savedVoucher);
-    }
-
-    @Transactional
-    @Override
-    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'ADMIN')")
-    public VoucherDTO pay(String id, String userId) {
-        Voucher voucher = findVoucher(id);
-        User user = findUser(UUID.fromString(userId));
-
-        ensureActiveUser(user);
-        if (voucher.getUser() == null || !voucher.getUser().getId().equals(user.getId())) {
-            throw new IllegalStateException("Only the owner can pay for this voucher.");
         }
         ensureRegisteredVoucher(voucher);
 
         BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
         BigDecimal voucherPrice = BigDecimal.valueOf(voucher.getPrice());
         if (currentBalance.compareTo(voucherPrice) < 0) {
-            throw new InsufficientBalanceException("Insufficient balance to pay for this voucher.");
+            throw new InsufficientBalanceException("Insufficient balance to order this voucher.");
         }
 
         user.setBalance(currentBalance.subtract(voucherPrice));
-        voucher.setStatus(VoucherStatus.PAID);
+        voucher.setUser(user);
 
         userRepository.save(user);
         Voucher savedVoucher = voucherRepository.save(voucher);
@@ -252,6 +231,15 @@ public class VoucherServiceImpl implements VoucherService {
             throw new IllegalArgumentException(
                     "Invalid transition. Manager can only change REGISTERED to PAID or CANCELED."
             );
+        }
+
+        if (status == VoucherStatus.CANCELED && voucher.getUser() != null) {
+            User user = voucher.getUser();
+            BigDecimal refund = BigDecimal.valueOf(voucher.getPrice());
+            BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
+            user.setBalance(currentBalance.add(refund));
+            voucher.setUser(null);
+            userRepository.save(user);
         }
 
         voucher.setStatus(status);

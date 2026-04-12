@@ -3,6 +3,7 @@ package com.epam.finaltask.controller;
 import com.epam.finaltask.dto.user.UserDTO;
 import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.dto.voucher.VoucherDTO;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
 import com.epam.finaltask.model.TransferType;
@@ -52,6 +53,9 @@ public class VoucherController {
                 Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
         );
 
+        UserDTO user = userService.getUserByUsername(authentication.getName());
+        model.addAttribute("user", user);
+
         Page<VoucherDTO> vouchersPage = voucherService.findAll(tourType, transferType, hotelType, maxPrice, pageable);
 
         model.addAttribute("vouchersPage", vouchersPage);
@@ -60,9 +64,12 @@ public class VoucherController {
         model.addAttribute("totalPages", vouchersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
 
+        model.addAttribute("user", user);
+
         model.addAttribute("tourTypes", TourType.values());
         model.addAttribute("transferTypes", TransferType.values());
         model.addAttribute("hotelTypes", HotelType.values());
+
         model.addAttribute("selectedTourType", tourType);
         model.addAttribute("selectedTransferType", transferType);
         model.addAttribute("selectedHotelType", hotelType);
@@ -77,6 +84,7 @@ public class VoucherController {
     }
 
     @PostMapping("/vouchers/{voucherId}/order")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER')")
     public String orderVoucher(
             @PathVariable String voucherId,
             Authentication authentication,
@@ -90,34 +98,13 @@ public class VoucherController {
             UserDTO user = userService.getUserByUsername(authentication.getName());
             voucherService.order(voucherId, user.getId());
             redirectAttributes.addFlashAttribute("successMessageKey", "voucher.order.success");
+        } catch (InsufficientBalanceException ex) {
+            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.order.insufficientBalance");
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.order.failed");
         }
 
         return "redirect:/vouchers";
-    }
-
-    @PostMapping("/vouchers/{voucherId}/pay")
-    public String payVoucher(
-            @PathVariable String voucherId,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes
-    ) {
-        if (!isAuthenticatedUser(authentication)) {
-            return "redirect:/auth/sign-in";
-        }
-
-        try {
-            UserDTO user = userService.getUserByUsername(authentication.getName());
-            voucherService.pay(voucherId, user.getId());
-            redirectAttributes.addFlashAttribute("successMessageKey", "voucher.pay.success");
-        } catch (InsufficientBalanceException ex) {
-            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.pay.insufficientBalance");
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessageKey", "voucher.pay.failed");
-        }
-
-        return "redirect:/user/dashboard";
     }
 
     private boolean isAuthenticatedUser(Authentication authentication) {
