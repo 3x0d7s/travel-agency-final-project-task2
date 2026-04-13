@@ -53,8 +53,10 @@ public class VoucherController {
                 Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
         );
 
-        UserDTO user = userService.getUserByUsername(authentication.getName());
-        model.addAttribute("user", user);
+        if (authentication != null) {
+            UserDTO user = userService.getUserByUsername(authentication.getName());
+            model.addAttribute("user", user);
+        }
 
         Page<VoucherDTO> vouchersPage = voucherService.findAll(tourType, transferType, hotelType, maxPrice, pageable);
 
@@ -63,8 +65,6 @@ public class VoucherController {
         model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", vouchersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
-
-        model.addAttribute("user", user);
 
         model.addAttribute("tourTypes", TourType.values());
         model.addAttribute("transferTypes", TransferType.values());
