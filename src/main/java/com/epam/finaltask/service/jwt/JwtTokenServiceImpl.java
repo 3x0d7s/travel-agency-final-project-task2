@@ -14,19 +14,36 @@ import java.util.Date;
 
 @RequiredArgsConstructor
 @Service
-public class JwtTokenServiceImpl implements JwtTokenService{
+public class JwtTokenServiceImpl implements JwtTokenService {
+    private static final String TOKEN_TYPE_CLAIM = "typ";
+    private static final String ACCESS_TOKEN_TYPE = "access";
+    private static final String REFRESH_TOKEN_TYPE = "refresh";
+
     private final JwtTokenConfig jwtProperties;
 
     public String generateToken(Authentication authentication) {
-        Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + jwtProperties.getExpiration());
+        return generateToken(authentication.getName(), jwtProperties.getExpiration(), ACCESS_TOKEN_TYPE);
+    }
 
-        // Generate unique CSRF token
-//        String csrfToken = UUID.randomUUID().toString();
+    public String generateRefreshToken(Authentication authentication) {
+        return generateToken(authentication.getName(), jwtProperties.getRefreshTokenExpiration(), REFRESH_TOKEN_TYPE);
+    }
+
+    public String generateAccessToken(String username) {
+        return generateToken(username, jwtProperties.getExpiration(), ACCESS_TOKEN_TYPE);
+    }
+
+    public String generateRefreshToken(String username) {
+        return generateToken(username, jwtProperties.getRefreshTokenExpiration(), REFRESH_TOKEN_TYPE);
+    }
+
+    private String generateToken(String username, long expiration, String tokenType) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + expiration);
 
         return Jwts.builder()
-                .subject(authentication.getName())
-//                .claim("csrfToken", csrfToken)
+                .subject(username)
+                .claim(TOKEN_TYPE_CLAIM, tokenType)
                 .issuedAt(new Date())
                 .expiration(expiryDate)
                 .signWith(getSigningKey())
@@ -44,12 +61,22 @@ public class JwtTokenServiceImpl implements JwtTokenService{
     }
 
     public boolean validateToken(String token) {
+        return validateTokenByType(token, ACCESS_TOKEN_TYPE);
+    }
+
+    public boolean validateRefreshToken(String token) {
+        return validateTokenByType(token, REFRESH_TOKEN_TYPE);
+    }
+
+    private boolean validateTokenByType(String token, String expectedTokenType) {
         try {
-            Jwts.parser()
+            Claims claims = Jwts.parser()
                     .verifyWith(getSigningKey())
                     .build()
-                    .parseSignedClaims(token);
-            return true;
+                    .parseSignedClaims(token)
+                    .getPayload();
+            String actualType = claims.get(TOKEN_TYPE_CLAIM, String.class);
+            return expectedTokenType.equals(actualType);
         } catch (Exception ex) {
             return false;
         }
