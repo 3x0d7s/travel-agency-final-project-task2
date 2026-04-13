@@ -3,65 +3,101 @@
 <head th:replace="~{fragments/layout :: head(#{auth.signUp.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-5" style="max-width: 700px;">
-    <h2 class="mb-4" th:text="#{auth.signUp.title}">Create Account</h2>
-
-    <form th:action="@{/auth/sign-up}" th:object="${createUser}" method="post">
-        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
-            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Registration error</div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="firstname" th:text="#{auth.signUp.firstName}">First name</label>
-                <input class="form-control" id="firstname" th:field="*{firstname}" type="text" required>
-                <div class="text-danger small mt-1" th:errors="*{firstname}"></div>
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card border-0 shadow-sm w-100" style="max-width: 680px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus text-primary" style="font-size: 2.5rem;"></i>
+                <h2 class="h4 fw-bold mt-2" th:text="#{auth.signUp.title}">Create Account</h2>
             </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="lastname" th:text="#{auth.signUp.lastName}">Last name</label>
-                <input class="form-control" id="lastname" th:field="*{lastname}" type="text" required>
-                <div class="text-danger small mt-1" th:errors="*{lastname}"></div>
+
+            <form th:action="@{/auth/sign-up}" th:object="${createUser}" method="post">
+                <div class="alert alert-danger d-flex align-items-start gap-2" th:if="${#fields.hasGlobalErrors()}">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
+                    <div>
+                        <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Registration error</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold" for="firstname" th:text="#{auth.signUp.firstName}">First name</label>
+                        <input class="form-control" id="firstname" th:field="*{firstname}" type="text" required
+                               th:classappend="${#fields.hasErrors('firstname')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{firstname}"></div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold" for="lastname" th:text="#{auth.signUp.lastName}">Last name</label>
+                        <input class="form-control" id="lastname" th:field="*{lastname}" type="text" required
+                               th:classappend="${#fields.hasErrors('lastname')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{lastname}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="username" th:text="#{auth.signUp.username}">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input class="form-control" id="username" th:field="*{username}" type="text" required
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{username}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="email" th:text="#{auth.signUp.email}">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input class="form-control" id="email" th:field="*{email}" type="email" required
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="phoneNumber" th:text="#{auth.signUp.phoneNumber}">Phone number (optional)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                        <input class="form-control" id="phoneNumber" th:field="*{phoneNumber}" type="text"
+                               th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold" for="password" th:text="#{auth.signUp.password}">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input class="form-control" id="password" th:field="*{password}" type="password" required
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold" for="repeatPassword" th:text="#{auth.signUp.repeatPassword}">Repeat password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input class="form-control" id="repeatPassword" th:field="*{repeatPassword}" type="password" required
+                                   th:classappend="${#fields.hasErrors('repeatPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{repeatPassword}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-danger small mb-3" th:errors="*{passwordMatch}"></div>
+
+                <button class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mt-2" type="submit">
+                    <i class="bi bi-person-check"></i>
+                    <span th:text="#{auth.signUp.submit}">Sign Up</span>
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <div class="text-center text-muted small">
+                <span th:text="#{auth.signUp.haveAccount}">Already have an account?</span>
+                <a th:href="@{/auth/sign-in}" class="fw-semibold" th:text="#{auth.signUp.signIn}">Sign in</a>
             </div>
         </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="username" th:text="#{auth.signUp.username}">Username</label>
-            <input class="form-control" id="username" th:field="*{username}" type="text" required>
-            <div class="text-danger small mt-1" th:errors="*{username}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="email" th:text="#{auth.signUp.email}">Email</label>
-            <input class="form-control" id="email" th:field="*{email}" type="email" required>
-            <div class="text-danger small mt-1" th:errors="*{email}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="phoneNumber" th:text="#{auth.signUp.phoneNumber}">Phone number (optional)</label>
-            <input class="form-control" id="phoneNumber" th:field="*{phoneNumber}" type="text">
-            <div class="text-danger small mt-1" th:errors="*{phoneNumber}"></div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="password" th:text="#{auth.signUp.password}">Password</label>
-                <input class="form-control" id="password" th:field="*{password}" type="password" required>
-                <div class="text-danger small mt-1" th:errors="*{password}"></div>
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="repeatPassword" th:text="#{auth.signUp.repeatPassword}">Repeat password</label>
-                <input class="form-control" id="repeatPassword" th:field="*{repeatPassword}" type="password" required>
-                <div class="text-danger small mt-1" th:errors="*{repeatPassword}"></div>
-            </div>
-        </div>
-        <div class="text-danger small mb-3" th:errors="*{passwordMatch}"></div>
-
-        <button class="btn btn-primary w-100" type="submit" th:text="#{auth.signUp.submit}">Sign Up</button>
-    </form>
-
-    <div class="mt-3 text-center">
-        <span th:text="#{auth.signUp.haveAccount}">Already have an account?</span>
-        <a th:href="@{/auth/sign-in}" th:text="#{auth.signUp.signIn}">Sign in</a>
     </div>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>

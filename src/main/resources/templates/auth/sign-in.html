@@ -3,36 +3,59 @@
 <head th:replace="~{fragments/layout :: head(#{auth.signIn.meta.title})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-5" style="max-width: 520px;">
-    <h2 class="mb-4" th:text="#{auth.signIn.title}">Sign In</h2>
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card border-0 shadow-sm w-100" style="max-width: 480px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-airplane-engines text-primary" style="font-size: 2.5rem;"></i>
+                <h2 class="h4 fw-bold mt-2" th:text="#{auth.signIn.title}">Sign In</h2>
+            </div>
 
-    <div class="alert alert-danger" th:if="${param.error}" th:text="#{auth.signIn.error}">
-        Invalid username or password.
-    </div>
-    <div class="alert alert-success" th:if="${param.logout}" th:text="#{auth.signIn.logout}">
-        You have been logged out.
-    </div>
-    <div class="alert alert-success"
-         th:if="${registeredMessageKey != null}"
-         th:text="${#messages.msgOrNull(registeredMessageKey)}">
-        Account created successfully.
-    </div>
+            <div class="alert alert-danger d-flex align-items-center gap-2"
+                 th:if="${param.error}">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span th:text="#{auth.signIn.error}">Invalid username or password.</span>
+            </div>
+            <div class="alert alert-success d-flex align-items-center gap-2"
+                 th:if="${param.logout}">
+                <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                <span th:text="#{auth.signIn.logout}">You have been logged out.</span>
+            </div>
+            <div class="alert alert-success d-flex align-items-center gap-2"
+                 th:if="${registeredMessageKey != null}">
+                <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                <span th:text="${#messages.msgOrNull(registeredMessageKey)}">Account created successfully.</span>
+            </div>
 
-    <form th:action="@{/auth/login}" method="post">
-        <div class="mb-3">
-            <label class="form-label" for="username" th:text="#{auth.signIn.username}">Username</label>
-            <input type="text" class="form-control" id="username" name="username" th:placeholder="#{auth.signIn.username.placeholder}" required>
+            <form th:action="@{/auth/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="username" th:text="#{auth.signIn.username}">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" name="username"
+                               th:placeholder="#{auth.signIn.username.placeholder}" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" for="password" th:text="#{auth.signIn.password}">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password"
+                               th:placeholder="#{auth.signIn.password.placeholder}" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span th:text="#{auth.signIn.submit}">Sign In</span>
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <div class="text-center text-muted small">
+                <span th:text="#{auth.signIn.noAccount}">Do not have an account?</span>
+                <a th:href="@{/auth/sign-up}" class="fw-semibold" th:text="#{auth.signIn.signUp}">Sign up</a>
+            </div>
         </div>
-        <div class="mb-3">
-            <label class="form-label" for="password" th:text="#{auth.signIn.password}">Password</label>
-            <input type="password" class="form-control" id="password" name="password" th:placeholder="#{auth.signIn.password.placeholder}" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-100" th:text="#{auth.signIn.submit}">Sign In</button>
-    </form>
-
-    <div class="mt-3 text-center">
-        <span th:text="#{auth.signIn.noAccount}">Do not have an account?</span>
-        <a th:href="@{/auth/sign-up}" th:text="#{auth.signIn.signUp}">Sign up</a>
     </div>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
