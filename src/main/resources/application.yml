@@ -1,5 +1,8 @@
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 30m
 
 spring:
   profiles:
@@ -27,4 +30,3 @@ application:
 logging:
   pattern:
     level: "%5p [req:%X{requestId:-}]"
-
