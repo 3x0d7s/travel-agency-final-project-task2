@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 @ConfigurationProperties(prefix = "application.security.jwt")
 @Getter
 @Setter
-public class JwtTokenConfig {
+public class JwtTokenConfigProperties {
     private String secretKey;
 
     private long expiration;
