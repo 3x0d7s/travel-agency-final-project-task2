@@ -5,39 +5,79 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container py-5">
-    <div class="p-5 mb-4 bg-light rounded-3 border">
-        <h1 class="display-6" th:text="#{index.hero.title}">Plan your next trip with confidence</h1>
-        <p class="lead mb-4">
-            <span th:text="#{index.hero.subtitle}">Browse hot tours, filter by preferences, and manage bookings with dedicated areas for users, managers, and admins.</span>
-        </p>
-        <div class="d-flex gap-2">
-            <a th:href="@{/vouchers}" class="btn btn-primary" th:text="#{index.hero.explore}">Explore catalog</a>
-            <a th:href="@{/auth/sign-up}" class="btn btn-outline-secondary" th:text="#{index.hero.viewDashboard}">View dashboard</a>
+    <!-- Hero -->
+    <div class="p-5 mb-4 rounded-4 border-0 hero-section shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold">
+                        <i class="bi bi-airplane-engines me-1"></i>
+                        Travel Agency
+                    </span>
+                </div>
+                <h1 class="display-6 fw-bold mb-3" th:text="#{index.hero.title}">Plan your next trip with confidence</h1>
+                <p class="lead text-secondary mb-4" th:text="#{index.hero.subtitle}">
+                    Browse hot tours, filter by preferences, and manage bookings with dedicated areas for users, managers, and admins.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a th:href="@{/vouchers}" class="btn btn-primary btn-lg d-flex align-items-center gap-2">
+                        <i class="bi bi-search"></i>
+                        <span th:text="#{index.hero.explore}">Explore catalog</span>
+                    </a>
+                    <a th:href="@{/auth/sign-up}" class="btn btn-outline-secondary btn-lg d-flex align-items-center gap-2">
+                        <i class="bi bi-person-plus"></i>
+                        <span th:text="#{index.hero.viewDashboard}">View dashboard</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center d-none d-md-block">
+                <i class="bi bi-globe-americas text-primary" style="font-size: 8rem; opacity: 0.3;"></i>
+            </div>
         </div>
     </div>
 
-    <div class="row g-3">
+    <!-- Feature cards -->
+    <div class="row g-4">
         <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title" th:text="#{index.cards.travelers.title}">For Travelers</h5>
-                    <p class="card-text" th:text="#{index.cards.travelers.text}">Find tours by type, hotel, transfer, and price. Order tours directly from the catalog.</p>
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary bg-opacity-10 p-3">
+                            <i class="bi bi-person-walking text-primary" style="font-size: 1.5rem;"></i>
+                        </span>
+                    </div>
+                    <h5 class="card-title fw-bold" th:text="#{index.cards.travelers.title}">For Travelers</h5>
+                    <p class="card-text text-secondary" th:text="#{index.cards.travelers.text}">Find tours by type, hotel, transfer, and price. Order tours directly from the catalog.</p>
+                    <a th:href="@{/vouchers}" class="btn btn-sm btn-outline-primary mt-2">
+                        <i class="bi bi-arrow-right me-1"></i>
+                        <span th:text="#{index.hero.explore}">Explore catalog</span>
+                    </a>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title" th:text="#{index.cards.managers.title}">For Managers</h5>
-                    <p class="card-text" th:text="#{index.cards.managers.text}">Mark tours as hot and control booking status transitions.</p>
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success bg-opacity-10 p-3">
+                            <i class="bi bi-person-badge text-success" style="font-size: 1.5rem;"></i>
+                        </span>
+                    </div>
+                    <h5 class="card-title fw-bold" th:text="#{index.cards.managers.title}">For Managers</h5>
+                    <p class="card-text text-secondary" th:text="#{index.cards.managers.text}">Mark tours as hot and control booking status transitions.</p>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title" th:text="#{index.cards.admins.title}">For Admins</h5>
-                    <p class="card-text" th:text="#{index.cards.admins.text}">Manage vouchers and users, including block and unblock actions.</p>
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-danger bg-opacity-10 p-3">
+                            <i class="bi bi-shield-lock text-danger" style="font-size: 1.5rem;"></i>
+                        </span>
+                    </div>
+                    <h5 class="card-title fw-bold" th:text="#{index.cards.admins.title}">For Admins</h5>
+                    <p class="card-text text-secondary" th:text="#{index.cards.admins.text}">Manage vouchers and users, including block and unblock actions.</p>
                 </div>
             </div>
         </div>
