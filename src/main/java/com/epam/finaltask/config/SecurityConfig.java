@@ -12,10 +12,11 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.core.annotation.Order;
 
 @Configuration
 @EnableWebSecurity
@@ -23,6 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
     private static final int JWT_COOKIE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+    private static final int MAX_CONCURRENT_WEB_SESSIONS = 2;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AuthenticationProvider authenticationProvider;
@@ -62,7 +64,11 @@ public class SecurityConfig {
                         .frameOptions(frameOptions -> frameOptions
                                 .sameOrigin()))
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                                .invalidSessionUrl("/auth/sign-in?sessionInvalid")
+                                .maximumSessions(MAX_CONCURRENT_WEB_SESSIONS)
+                                .maxSessionsPreventsLogin(false)
+                                .expiredUrl("/auth/sign-in?sessionExpired"))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
@@ -106,6 +112,11 @@ public class SecurityConfig {
                         .clearAuthentication(true))
                 .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
                 .build();
+    }
+
+    @Bean
+    HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
     private String resolveWebSuccessTarget(Authentication authentication) {
