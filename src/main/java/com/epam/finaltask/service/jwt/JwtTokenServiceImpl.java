@@ -1,6 +1,6 @@
 package com.epam.finaltask.service.jwt;
 
-import com.epam.finaltask.config.JwtTokenConfig;
+import com.epam.finaltask.config.JwtTokenConfigProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -19,7 +19,7 @@ public class JwtTokenServiceImpl implements JwtTokenService {
     private static final String ACCESS_TOKEN_TYPE = "access";
     private static final String REFRESH_TOKEN_TYPE = "refresh";
 
-    private final JwtTokenConfig jwtProperties;
+    private final JwtTokenConfigProperties jwtProperties;
 
     public String generateToken(Authentication authentication) {
         return generateToken(authentication.getName(), jwtProperties.getExpiration(), ACCESS_TOKEN_TYPE);

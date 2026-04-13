@@ -1,6 +1,6 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.config.JwtTokenConfig;
+import com.epam.finaltask.config.JwtTokenConfigProperties;
 import com.epam.finaltask.service.jwt.JwtTokenServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,7 +15,7 @@ class JwtTokenServiceImplTest {
 
     @Test
     void generateAndParseToken_ReturnsExpectedUsername() {
-        JwtTokenConfig config = new JwtTokenConfig();
+        JwtTokenConfigProperties config = new JwtTokenConfigProperties();
         config.setSecretKey(TEST_SECRET);
         config.setExpiration(60_000L);
         JwtTokenServiceImpl service = new JwtTokenServiceImpl(config);
@@ -31,7 +31,7 @@ class JwtTokenServiceImplTest {
 
     @Test
     void validateToken_InvalidToken_ReturnsFalse() {
-        JwtTokenConfig config = new JwtTokenConfig();
+        JwtTokenConfigProperties config = new JwtTokenConfigProperties();
         config.setSecretKey(TEST_SECRET);
         config.setExpiration(60_000L);
         JwtTokenServiceImpl service = new JwtTokenServiceImpl(config);
