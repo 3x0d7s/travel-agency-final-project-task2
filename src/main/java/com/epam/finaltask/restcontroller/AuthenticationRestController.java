@@ -2,6 +2,7 @@ package com.epam.finaltask.restcontroller;
 
 import com.epam.finaltask.dto.api.ApiResponse;
 import com.epam.finaltask.dto.auth.LoginRequest;
+import com.epam.finaltask.dto.auth.RefreshTokenRequest;
 import com.epam.finaltask.dto.user.CreateUserDTO;
 import com.epam.finaltask.dto.user.UserDTO;
 import com.epam.finaltask.exception.CreateUserException;
@@ -43,9 +44,38 @@ public class AuthenticationRestController {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
-        String token = jwtTokenService.generateToken(authentication);
+        String accessToken = jwtTokenService.generateToken(authentication);
+        String refreshToken = jwtTokenService.generateRefreshToken(authentication);
         return ResponseEntity.ok(
-                ApiResponse.of(HttpStatus.OK, "Login successful", Map.of("token", token))
+                ApiResponse.of(
+                        HttpStatus.OK,
+                        "Login successful",
+                        Map.of("token", accessToken, "refreshToken", refreshToken)
+                )
+        );
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<Map<String, String>>> refreshToken(
+            @Valid @RequestBody RefreshTokenRequest request
+    ) {
+        String refreshToken = request.getRefreshToken();
+        if (!jwtTokenService.validateRefreshToken(refreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                    ApiResponse.of(HttpStatus.UNAUTHORIZED, "Invalid refresh token", null)
+            );
+        }
+
+        String username = jwtTokenService.getUsernameFromToken(refreshToken);
+        String newAccessToken = jwtTokenService.generateAccessToken(username);
+        String newRefreshToken = jwtTokenService.generateRefreshToken(username);
+
+        return ResponseEntity.ok(
+                ApiResponse.of(
+                        HttpStatus.OK,
+                        "Token refreshed successfully",
+                        Map.of("token", newAccessToken, "refreshToken", newRefreshToken)
+                )
         );
     }
 }
