@@ -2,6 +2,7 @@ package com.epam.finaltask.config;
 
 import com.epam.finaltask.filter.JwtAuthenticationFilter;
 import com.epam.finaltask.service.jwt.JwtTokenService;
+import com.epam.finaltask.service.oauth2.GoogleOAuth2Service;
 import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -11,10 +12,13 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.core.annotation.Order;
 
@@ -29,6 +33,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AuthenticationProvider authenticationProvider;
     private final JwtTokenService jwtTokenService;
+    private final GoogleOAuth2Service googleOAuth2Service;
 
     @Bean
     @Order(1)
@@ -61,8 +66,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/api/**", "/swagger-ui/**", "/api-docs/**", "/h2-console/**"))
                 .headers(headers -> headers
-                        .frameOptions(frameOptions -> frameOptions
-                                .sameOrigin()))
+                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                                 .invalidSessionUrl("/auth/sign-in?sessionInvalid")
@@ -76,6 +80,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/auth/**",
+                                "/oauth2/**",
+                                "/login/oauth2/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
@@ -93,17 +99,29 @@ public class SecurityConfig {
                         .usernameParameter("username")
                         .passwordParameter("password")
                         .failureUrl("/auth/sign-in?error")
-                        .successHandler((request, response, authentication) -> {
-                            String jwtToken = jwtTokenService.generateToken(authentication);
-                            Cookie jwtCookie = new Cookie("jwt", jwtToken);
-                            jwtCookie.setHttpOnly(true);
-                            jwtCookie.setPath("/");
-                            jwtCookie.setSecure(request.isSecure());
-                            jwtCookie.setMaxAge(JWT_COOKIE_MAX_AGE_SECONDS);
-                            response.addCookie(jwtCookie);
-                            response.sendRedirect(resolveWebSuccessTarget(authentication));
-                        })
+                        .successHandler((request, response, authentication) ->
+                                handleWebLoginSuccess(request.isSecure(), response, authentication))
                         .permitAll())
+                .oauth2Login(oauth2 -> oauth2
+                        .loginPage("/auth/sign-in")
+                        .redirectionEndpoint(redirection ->
+                                redirection.baseUri("/oauth2/callback/*"))
+                        .failureUrl("/auth/sign-in?oauth2error")
+                        .successHandler((request, response, authentication) -> {
+                            try {
+                                Authentication localAuthentication =
+                                        googleOAuth2Service.authenticateFromOAuth2Principal(authentication);
+                                SecurityContextHolder.getContext().setAuthentication(localAuthentication);
+                                request.getSession(true).setAttribute(
+                                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                                        SecurityContextHolder.getContext()
+                                );
+                                handleWebLoginSuccess(request.isSecure(), response, localAuthentication);
+                            } catch (RuntimeException ex) {
+                                response.sendRedirect("/auth/sign-in?oauth2error");
+                            }
+                        })
+                )
                 .logout(logout -> logout
                         .logoutUrl("/auth/logout")
                         .logoutSuccessUrl("/auth/sign-in?logout")
@@ -117,6 +135,18 @@ public class SecurityConfig {
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
+    }
+
+    private void handleWebLoginSuccess(boolean secureRequest, jakarta.servlet.http.HttpServletResponse response,
+                                       Authentication authentication) throws java.io.IOException {
+        String jwtToken = jwtTokenService.generateToken(authentication);
+        Cookie jwtCookie = new Cookie("jwt", jwtToken);
+        jwtCookie.setHttpOnly(true);
+        jwtCookie.setPath("/");
+        jwtCookie.setSecure(secureRequest);
+        jwtCookie.setMaxAge(JWT_COOKIE_MAX_AGE_SECONDS);
+        response.addCookie(jwtCookie);
+        response.sendRedirect(resolveWebSuccessTarget(authentication));
     }
 
     private String resolveWebSuccessTarget(Authentication authentication) {

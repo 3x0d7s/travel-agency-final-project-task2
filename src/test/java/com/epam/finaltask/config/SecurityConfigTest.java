@@ -2,6 +2,7 @@ package com.epam.finaltask.config;
 
 import com.epam.finaltask.filter.JwtAuthenticationFilter;
 import com.epam.finaltask.service.jwt.JwtTokenService;
+import com.epam.finaltask.service.oauth2.GoogleOAuth2Service;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,7 +21,8 @@ class SecurityConfigTest {
         SecurityConfig config = new SecurityConfig(
                 mock(JwtAuthenticationFilter.class),
                 mock(AuthenticationProvider.class),
-                mock(JwtTokenService.class)
+                mock(JwtTokenService.class),
+                mock(GoogleOAuth2Service.class)
         );
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "admin", "n/a", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
@@ -37,7 +39,8 @@ class SecurityConfigTest {
         SecurityConfig config = new SecurityConfig(
                 mock(JwtAuthenticationFilter.class),
                 mock(AuthenticationProvider.class),
-                mock(JwtTokenService.class)
+                mock(JwtTokenService.class),
+                mock(GoogleOAuth2Service.class)
         );
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "manager", "n/a", List.of(new SimpleGrantedAuthority("ROLE_MANAGER")));
@@ -54,7 +57,8 @@ class SecurityConfigTest {
         SecurityConfig config = new SecurityConfig(
                 mock(JwtAuthenticationFilter.class),
                 mock(AuthenticationProvider.class),
-                mock(JwtTokenService.class)
+                mock(JwtTokenService.class),
+                mock(GoogleOAuth2Service.class)
         );
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "user", "n/a", List.of(new SimpleGrantedAuthority("ROLE_USER")));
