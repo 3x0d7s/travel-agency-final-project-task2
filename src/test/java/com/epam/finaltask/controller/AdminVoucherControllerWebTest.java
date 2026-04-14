@@ -63,7 +63,7 @@ class AdminVoucherControllerWebTest {
         when(voucherService.findAll(any(), any(), any(), any(), any()))
                 .thenReturn(new PageImpl<>(List.of(voucher), PageRequest.of(0, 15), 1));
 
-        mockMvc.perform(get("/admin/vouchers"))
+        mockMvc.perform(get("/admin/vouchers").with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/vouchers"))
                 .andExpect(model().attributeExists("vouchersPage"))
