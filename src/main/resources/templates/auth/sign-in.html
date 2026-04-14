@@ -16,6 +16,11 @@
                 <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
                 <span th:text="#{auth.signIn.error}">Invalid username or password.</span>
             </div>
+            <div class="alert alert-danger d-flex align-items-center gap-2"
+                 th:if="${param.oauth2error}">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span th:text="#{auth.signIn.google.error}">Google sign in failed.</span>
+            </div>
             <div class="alert alert-success d-flex align-items-center gap-2"
                  th:if="${param.logout}">
                 <i class="bi bi-check-circle-fill flex-shrink-0"></i>
@@ -49,6 +54,14 @@
                     <span th:text="#{auth.signIn.submit}">Sign In</span>
                 </button>
             </form>
+
+            <div class="my-3 text-center text-muted small" th:text="#{auth.signIn.or}">or</div>
+
+            <a th:href="@{/oauth2/authorization/google}"
+               class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-google"></i>
+                <span th:text="#{auth.signIn.google}">Continue with Google</span>
+            </a>
 
             <hr class="my-4">
             <div class="text-center text-muted small">
