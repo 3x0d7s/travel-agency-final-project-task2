@@ -3,15 +3,13 @@ package com.epam.finaltask.dto.user;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class UpdateUserProfileDTO {
     @Pattern(
             regexp = "^$|^\\+?[0-9\\-()\\s]{7,20}$",
