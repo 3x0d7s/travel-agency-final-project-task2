@@ -14,13 +14,19 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         OpenAPI openAPI = new OpenAPI()
-                .info(new Info().title("Travel agency project").version("0.0.1"));
-//                .components(new Components()
-//                        .addSecuritySchemes("bearerAuth", new SecurityScheme()
-//                                .type(SecurityScheme.Type.HTTP)
-//                                .scheme("bearer")
-//                                .bearerFormat("JWT")))
-//                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+                .info(new Info().title("Travel agency project").version("0.0.1"))
+                .components(new Components()
+                        .addSecuritySchemes("basicAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("basic")
+                                .description("Login with username/password"))
+                        .addSecuritySchemes("bearerAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("JWT access token")))
+                .addSecurityItem(new SecurityRequirement().addList("basicAuth"))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
 
 //        pageableOpenApiCustomizer.customise(openAPI);
 
