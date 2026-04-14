@@ -15,10 +15,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -33,6 +35,31 @@ public class GoogleOAuth2Service {
         OAuth2TokenResponse tokens = googleOAuth2Client.exchangeCodeForToken(code);
         UserDTO userInfo = googleOAuth2Client.getUserInfo(tokens);
         return authenticateUser(userInfo, tokens);
+    }
+
+    @Transactional
+    public Authentication authenticateFromOAuth2Principal(Authentication oauth2Authentication) {
+        if (!(oauth2Authentication.getPrincipal() instanceof OAuth2User oauth2User)) {
+            throw new OAuth2AuthenticationException("Unsupported OAuth2 principal.");
+        }
+
+        Map<String, Object> attributes = oauth2User.getAttributes();
+        String email = (String) attributes.get("email");
+        String name = (String) attributes.get("name");
+        if (email == null || email.isBlank()) {
+            throw new OAuth2AuthenticationException("Google account email is not available.");
+        }
+
+        UserDTO userInfo = UserDTO.builder()
+                .email(email)
+                .username(name)
+                .build();
+
+        User userEntity = userRepository.findUserByEmail(email)
+                .map(this::validateExistingUser)
+                .orElseGet(() -> createNewUser(userInfo));
+
+        return createOAuth2Authentication(userEntity);
     }
 
     private LoginResponse authenticateUser(UserDTO userInfo, OAuth2TokenResponse tokens) {
