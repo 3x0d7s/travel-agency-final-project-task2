@@ -22,6 +22,7 @@
                     <thead class="table-light">
                     <tr>
                         <th class="ps-4" th:text="#{manager.vouchers.table.title}">Title</th>
+                        <th th:text="#{manager.vouchers.table.dates}">Dates</th>
                         <th th:text="#{manager.vouchers.table.status}">Status</th>
                         <th th:text="#{manager.vouchers.table.hot}">Hot</th>
                         <th th:text="#{manager.vouchers.table.setHot}">Set hot</th>
@@ -31,6 +32,15 @@
                     <tbody>
                     <tr th:each="voucher : ${vouchers}">
                         <td class="ps-4 fw-semibold" th:text="${voucher.title}">Voucher</td>
+                        <td>
+                            <span th:if="${voucher.arrivalDate != null}" class="d-flex align-items-center gap-1">
+                                <i class="bi bi-calendar-range text-muted small"></i>
+                                <span th:text="${#temporals.format(voucher.arrivalDate, 'dd.MM.yyyy')}"></span>
+                                &ndash;
+                                <span th:text="${#temporals.format(voucher.evictionDate, 'dd.MM.yyyy')}"></span>
+                            </span>
+                            <span class="text-muted" th:unless="${voucher.arrivalDate != null}">—</span>
+                        </td>
                         <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}">REGISTERED</td>
                         <td>
                             <span class="badge text-bg-warning d-inline-flex align-items-center gap-1"
@@ -84,7 +94,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(vouchers)}">
-                        <td colspan="5" class="text-center text-muted py-5">
+                        <td colspan="6" class="text-center text-muted py-5">
                             <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem;"></i>
                             <span th:text="#{manager.vouchers.empty}">No vouchers found.</span>
                         </td>
