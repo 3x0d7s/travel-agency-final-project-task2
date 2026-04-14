@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,18 +35,21 @@ public class VoucherRestController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Object>> findAll() {
+    public ResponseEntity<ApiResponse<Object>> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
         if (legacyVoucherService != null) {
             return ResponseEntity.ok(ApiResponse.ok("Vouchers loaded successfully", legacyVoucherService.findAll()));
         }
-        Page<VoucherDTO> page = voucherService.findAll(
+        Page<VoucherDTO> result = voucherService.findAll(
                 null,
                 null,
                 null,
                 null,
-                PageRequest.of(DEFAULT_PAGE, DEFAULT_PAGE_SIZE)
+                PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100))
         );
-        return ResponseEntity.ok(ApiResponse.ok("Vouchers loaded successfully", page.getContent()));
+        return ResponseEntity.ok(ApiResponse.ok("Vouchers loaded successfully", result.getContent()));
     }
 
     @GetMapping("/user/{userId}")
