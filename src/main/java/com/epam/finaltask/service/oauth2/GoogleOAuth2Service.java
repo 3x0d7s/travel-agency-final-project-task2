@@ -5,6 +5,7 @@ import com.epam.finaltask.dto.auth.LoginResponse;
 import com.epam.finaltask.dto.auth.OAuth2TokenResponse;
 import com.epam.finaltask.dto.user.UserDTO;
 import com.epam.finaltask.exception.oauth2.OAuth2AuthenticationException;
+import com.epam.finaltask.model.AuthProvider;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.Role;
 import com.epam.finaltask.repository.UserRepository;
@@ -54,6 +55,11 @@ public class GoogleOAuth2Service {
         if (!user.isActive()) {
             throw new OAuth2AuthenticationException("Account is blocked.");
         }
+        if (user.getProvider() != AuthProvider.GOOGLE) {
+            throw new OAuth2AuthenticationException(
+                    "Account already exists with " + user.getProvider() + " provider."
+            );
+        }
         return user;
     }
 
@@ -66,6 +72,7 @@ public class GoogleOAuth2Service {
         newUser.setFirstName(nameParts[0]);
         newUser.setLastName(nameParts[1]);
         newUser.setEmail(userInfo.getEmail());
+        newUser.setProvider(AuthProvider.GOOGLE);
         newUser.setRole(Role.USER);
         newUser.setBalance(BigDecimal.ZERO);
         newUser.setActive(true);
