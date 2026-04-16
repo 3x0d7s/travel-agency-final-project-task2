@@ -59,6 +59,12 @@ public class VoucherServiceImpl implements VoucherService {
         }
     }
 
+    private void ensureOrderedVoucher(Voucher voucher) {
+        if (voucher.getUser() == null) {
+            throw new IllegalStateException("Only ordered vouchers can be processed.");
+        }
+    }
+
     private void validateDates(Voucher voucher, boolean isCreateOperation) {
         LocalDate today = LocalDate.now();
         if (isCreateOperation && voucher.getArrivalDate() == null) {
@@ -248,6 +254,9 @@ public class VoucherServiceImpl implements VoucherService {
                     "Invalid transition. Manager can only change REGISTERED to PAID or CANCELED."
             );
         }
+        if (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED) {
+            ensureOrderedVoucher(voucher);
+        }
 
         if (status == VoucherStatus.CANCELED && voucher.getUser() != null) {
             User user = voucher.getUser();
@@ -287,7 +296,8 @@ public class VoucherServiceImpl implements VoucherService {
                 .and(VoucherSpecification.hasArrivalDateFrom(safeFilter.getArrivalDateFrom()))
                 .and(VoucherSpecification.hasArrivalDateTo(safeFilter.getArrivalDateTo()))
                 .and(VoucherSpecification.hasEvictionDateFrom(safeFilter.getEvictionDateFrom()))
-                .and(VoucherSpecification.hasEvictionDateTo(safeFilter.getEvictionDateTo()));
+                .and(VoucherSpecification.hasEvictionDateTo(safeFilter.getEvictionDateTo()))
+                .and(VoucherSpecification.hasAssignedUser(safeFilter.getAssignedToUser()));
 
         return voucherRepository
                 .findAll(spec, pageable)

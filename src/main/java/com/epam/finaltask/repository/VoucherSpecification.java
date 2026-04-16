@@ -81,6 +81,15 @@ public final class VoucherSpecification {
                 evictionDateTo == null ? cb.conjunction() : cb.lessThanOrEqualTo(root.get("evictionDate"), evictionDateTo);
     }
 
+    public static Specification<Voucher> hasAssignedUser(Boolean assignedToUser) {
+        return (root, query, cb) -> {
+            if (assignedToUser == null) {
+                return cb.conjunction();
+            }
+            return assignedToUser ? cb.isNotNull(root.get("user")) : cb.isNull(root.get("user"));
+        };
+    }
+
     public static Specification<Voucher> alwaysTrue() {
         return (root, query, cb) -> cb.conjunction();
     }

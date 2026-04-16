@@ -43,6 +43,8 @@ public class VoucherDTO {
     private LocalDate arrivalDate;
     private LocalDate evictionDate;
     private UUID userId;
+    private String orderedByUsername;
+    private String orderedByFullName;
     private Boolean isHot;
 
     @AssertTrue(message = "{validation.voucher.dateRange}")

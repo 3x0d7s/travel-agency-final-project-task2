@@ -22,6 +22,8 @@ public interface VoucherMapper {
     @Mapping(target = "hotelType", expression = "java(voucher.getHotelType() == null ? null : voucher.getHotelType().name())")
     @Mapping(target = "status", expression = "java(voucher.getStatus() == null ? null : voucher.getStatus().name())")
     @Mapping(target = "userId", expression = "java(voucher.getUser() == null ? null : voucher.getUser().getId())")
+    @Mapping(target = "orderedByUsername", expression = "java(voucher.getUser() == null ? null : voucher.getUser().getUsername())")
+    @Mapping(target = "orderedByFullName", expression = "java(voucher.getUser() == null ? null : voucher.getUser().getFirstName() + \" \" + voucher.getUser().getLastName())")
     @Mapping(target = "isHot", source = "hot")
     VoucherDTO toVoucherDTO(Voucher voucher);
 }

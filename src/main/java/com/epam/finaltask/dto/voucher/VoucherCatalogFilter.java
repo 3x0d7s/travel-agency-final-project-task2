@@ -24,6 +24,7 @@ public class VoucherCatalogFilter {
     private final LocalDate arrivalDateTo;
     private final LocalDate evictionDateFrom;
     private final LocalDate evictionDateTo;
+    private final Boolean assignedToUser;
 
     public static VoucherCatalogFilter empty() {
         return VoucherCatalogFilter.builder().build();
