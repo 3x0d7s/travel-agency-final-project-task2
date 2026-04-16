@@ -100,14 +100,20 @@
                         <label class="form-label fw-semibold" for="arrivalDate" th:text="#{admin.voucherForm.label.arrivalDate}">Arrival date</label>
                         <input class="form-control" id="arrivalDate"
                                th:classappend="${#fields.hasErrors('arrivalDate')} ? 'is-invalid'"
-                               th:field="*{arrivalDate}" type="date">
+                               th:field="*{arrivalDate}"
+                               th:required="${voucher.id == null}"
+                               th:attr="min=${voucher.id == null ? #temporals.format(#temporals.createNow(), 'yyyy-MM-dd') : null}"
+                               type="date">
                         <div class="invalid-feedback" th:errors="*{arrivalDate}"></div>
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label fw-semibold" for="evictionDate" th:text="#{admin.voucherForm.label.evictionDate}">Eviction date</label>
                         <input class="form-control" id="evictionDate"
                                th:classappend="${#fields.hasErrors('evictionDate')} ? 'is-invalid'"
-                               th:field="*{evictionDate}" type="date">
+                               th:field="*{evictionDate}"
+                               th:required="${voucher.id == null}"
+                               th:attr="min=${voucher.id == null ? #temporals.format(#temporals.createNow(), 'yyyy-MM-dd') : null}"
+                               type="date">
                         <div class="invalid-feedback" th:errors="*{evictionDate}"></div>
                     </div>
                     <div class="col-md-4 mb-4">
@@ -137,6 +143,40 @@
         </div>
     </div>
 </div>
+
+<script th:inline="javascript">
+    (() => {
+        const arrivalInput = document.getElementById('arrivalDate');
+        const evictionInput = document.getElementById('evictionDate');
+        if (!arrivalInput || !evictionInput) {
+            return;
+        }
+
+        const isCreateForm = [[${voucher.id == null}]];
+        const today = [[${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}]];
+
+        const updateEvictionConstraints = () => {
+            const minDate = arrivalInput.value || (isCreateForm ? today : '');
+            evictionInput.min = minDate;
+            if (evictionInput.value && minDate && evictionInput.value < minDate) {
+                evictionInput.setCustomValidity('Eviction date cannot be before arrival date.');
+            } else {
+                evictionInput.setCustomValidity('');
+            }
+        };
+
+        if (isCreateForm) {
+            arrivalInput.min = today;
+            if (!evictionInput.min) {
+                evictionInput.min = today;
+            }
+        }
+
+        arrivalInput.addEventListener('change', updateEvictionConstraints);
+        evictionInput.addEventListener('change', updateEvictionConstraints);
+        updateEvictionConstraints();
+    })();
+</script>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

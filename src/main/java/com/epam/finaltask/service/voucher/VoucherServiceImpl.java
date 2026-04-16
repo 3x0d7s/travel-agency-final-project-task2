@@ -1,6 +1,7 @@
 package com.epam.finaltask.service.voucher;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -58,7 +59,24 @@ public class VoucherServiceImpl implements VoucherService {
         }
     }
 
-    private void validateDates(Voucher voucher) {
+    private void validateDates(Voucher voucher, boolean isCreateOperation) {
+        LocalDate today = LocalDate.now();
+        if (isCreateOperation && voucher.getArrivalDate() == null) {
+            throw new IllegalArgumentException("Arrival date is required for new vouchers.");
+        }
+        if (isCreateOperation && voucher.getEvictionDate() == null) {
+            throw new IllegalArgumentException("Eviction date is required for new vouchers.");
+        }
+        if (isCreateOperation
+                && voucher.getArrivalDate() != null
+                && voucher.getArrivalDate().isBefore(today)) {
+            throw new IllegalArgumentException("Arrival date cannot be in the past.");
+        }
+        if (isCreateOperation
+                && voucher.getEvictionDate() != null
+                && voucher.getEvictionDate().isBefore(today)) {
+            throw new IllegalArgumentException("Eviction date cannot be in the past.");
+        }
         if (voucher.getArrivalDate() != null
                 && voucher.getEvictionDate() != null
                 && voucher.getEvictionDate().isBefore(voucher.getArrivalDate())) {
@@ -66,7 +84,7 @@ public class VoucherServiceImpl implements VoucherService {
         }
     }
 
-    private void validateVoucherFields(Voucher voucher) {
+    private void validateVoucherFields(Voucher voucher, boolean isCreateOperation) {
         if (voucher == null) {
             throw new IllegalArgumentException("Voucher payload cannot be null.");
         }
@@ -88,7 +106,7 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucher.getStatus() == null) {
             throw new IllegalArgumentException("Voucher status is required.");
         }
-        validateDates(voucher);
+        validateDates(voucher, isCreateOperation);
     }
 
     @Transactional
@@ -105,7 +123,7 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucherDTO.getIsHot() == null) {
             voucher.setHot(false);
         }
-        validateVoucherFields(voucher);
+        validateVoucherFields(voucher, true);
         if (voucherDTO.getUserId() != null) {
             User user = findUser(voucherDTO.getUserId());
             voucher.setUser(user);
@@ -154,7 +172,7 @@ public class VoucherServiceImpl implements VoucherService {
 
         updateVoucher(voucherDTO, updates, existing);
 
-        validateVoucherFields(existing);
+        validateVoucherFields(existing, false);
         Voucher savedVoucher = voucherRepository.save(existing);
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
