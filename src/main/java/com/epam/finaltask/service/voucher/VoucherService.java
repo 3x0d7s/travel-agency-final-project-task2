@@ -2,10 +2,8 @@ package com.epam.finaltask.service.voucher;
 
 import java.util.List;
 
+import com.epam.finaltask.dto.voucher.VoucherCatalogFilter;
 import com.epam.finaltask.dto.voucher.VoucherDTO;
-import com.epam.finaltask.model.HotelType;
-import com.epam.finaltask.model.TourType;
-import com.epam.finaltask.model.TransferType;
 import com.epam.finaltask.model.VoucherStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,11 +19,5 @@ public interface VoucherService {
 
     List<VoucherDTO> findAllByUserId(String userId);
 
-    Page<VoucherDTO> findAll(
-            TourType tourType,
-            TransferType transferType,
-            HotelType hotelType,
-            Double maxPrice,
-            Pageable pageable
-    );
+    Page<VoucherDTO> findAll(VoucherCatalogFilter filter, Pageable pageable);
 }

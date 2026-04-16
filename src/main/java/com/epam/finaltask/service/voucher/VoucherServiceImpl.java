@@ -11,12 +11,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.epam.finaltask.dto.voucher.VoucherCatalogFilter;
 import com.epam.finaltask.dto.voucher.VoucherDTO;
 import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.mapper.VoucherMapper;
-import com.epam.finaltask.model.HotelType;
-import com.epam.finaltask.model.TourType;
-import com.epam.finaltask.model.TransferType;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.Voucher;
 import com.epam.finaltask.model.VoucherStatus;
@@ -256,25 +254,25 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
     @Override
-    public Page<VoucherDTO> findAll(
-            TourType tourType,
-            TransferType transferType,
-            HotelType hotelType,
-            Double maxPrice,
-            Pageable pageable
-    ) {
+    public Page<VoucherDTO> findAll(VoucherCatalogFilter filter, Pageable pageable) {
+        VoucherCatalogFilter safeFilter = filter == null ? VoucherCatalogFilter.empty() : filter;
+
         Specification<Voucher> spec = Specification
-                .where(VoucherSpecification.hasTourType(tourType))
-                .and(VoucherSpecification.hasTransferType(transferType))
-                .and(VoucherSpecification.hasHotelType(hotelType))
-                .and(VoucherSpecification.hasMaxPrice(maxPrice));
+                .where(VoucherSpecification.hasKeyword(safeFilter.getKeyword()))
+                .and(VoucherSpecification.hasTourType(safeFilter.getTourType()))
+                .and(VoucherSpecification.hasTransferType(safeFilter.getTransferType()))
+                .and(VoucherSpecification.hasHotelType(safeFilter.getHotelType()))
+                .and(VoucherSpecification.hasStatus(safeFilter.getStatus()))
+                .and(VoucherSpecification.hasHot(safeFilter.getHot()))
+                .and(VoucherSpecification.hasMinPrice(safeFilter.getMinPrice()))
+                .and(VoucherSpecification.hasMaxPrice(safeFilter.getMaxPrice()))
+                .and(VoucherSpecification.hasArrivalDateFrom(safeFilter.getArrivalDateFrom()))
+                .and(VoucherSpecification.hasArrivalDateTo(safeFilter.getArrivalDateTo()))
+                .and(VoucherSpecification.hasEvictionDateFrom(safeFilter.getEvictionDateFrom()))
+                .and(VoucherSpecification.hasEvictionDateTo(safeFilter.getEvictionDateTo()));
 
         return voucherRepository
                 .findAll(spec, pageable)
                 .map(voucherMapper::toVoucherDTO);
-    }
-
-    public Page<VoucherDTO> findAll(TourType tourType, Pageable pageable) {
-        return findAll(tourType, null, null, null,  pageable);
     }
 }
