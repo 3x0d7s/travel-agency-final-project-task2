@@ -60,7 +60,7 @@ class AdminVoucherControllerWebTest {
         VoucherDTO voucher = new VoucherDTO();
         voucher.setId(UUID.randomUUID().toString());
         voucher.setTitle("Voucher");
-        when(voucherService.findAll(any(), any(), any(), any(), any()))
+        when(voucherService.findAll(any(), any()))
                 .thenReturn(new PageImpl<>(List.of(voucher), PageRequest.of(0, 15), 1));
 
         mockMvc.perform(get("/admin/vouchers").with(csrf()))
