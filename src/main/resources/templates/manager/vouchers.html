@@ -22,6 +22,7 @@
                     <thead class="table-light">
                     <tr>
                         <th class="ps-4" th:text="#{manager.vouchers.table.title}">Title</th>
+                        <th th:text="#{manager.vouchers.table.orderedBy}">Ordered by</th>
                         <th th:text="#{manager.vouchers.table.dates}">Dates</th>
                         <th th:text="#{manager.vouchers.table.status}">Status</th>
                         <th th:text="#{manager.vouchers.table.hot}">Hot</th>
@@ -32,6 +33,13 @@
                     <tbody>
                     <tr th:each="voucher : ${vouchers}">
                         <td class="ps-4 fw-semibold" th:text="${voucher.title}">Voucher</td>
+                        <td>
+                            <div class="d-flex flex-column" th:if="${voucher.orderedByUsername != null}">
+                                <span class="fw-semibold" th:text="${voucher.orderedByFullName}">John Doe</span>
+                                <span class="text-muted small" th:text="'@' + ${voucher.orderedByUsername}">@jdoe</span>
+                            </div>
+                            <span class="text-muted" th:unless="${voucher.orderedByUsername != null}">—</span>
+                        </td>
                         <td>
                             <span th:if="${voucher.arrivalDate != null}" class="d-flex align-items-center gap-1">
                                 <i class="bi bi-calendar-range text-muted small"></i>
@@ -68,7 +76,7 @@
                             </div>
                         </td>
                         <td>
-                            <div class="d-flex gap-2" th:if="${voucher.status == 'REGISTERED'}">
+                            <div class="d-flex gap-2" th:if="${voucher.status == 'REGISTERED' and voucher.userId != null}">
                                 <form th:action="@{'/manager/vouchers/' + ${voucher.id} + '/status'}" method="post">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <input type="hidden" name="status" value="PAID">
@@ -87,14 +95,14 @@
                                 </form>
                             </div>
                             <span class="text-muted small"
-                                  th:unless="${voucher.status == 'REGISTERED'}"
+                                  th:unless="${voucher.status == 'REGISTERED' and voucher.userId != null}"
                                   th:text="#{manager.vouchers.status.notAvailable}">
                                 No actions available
                             </span>
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(vouchers)}">
-                        <td colspan="6" class="text-center text-muted py-5">
+                        <td colspan="7" class="text-center text-muted py-5">
                             <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem;"></i>
                             <span th:text="#{manager.vouchers.empty}">No vouchers found.</span>
                         </td>

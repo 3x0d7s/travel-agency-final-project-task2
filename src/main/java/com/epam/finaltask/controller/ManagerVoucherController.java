@@ -41,7 +41,11 @@ public class ManagerVoucherController {
                 safePage, safeSize,
                 Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
         );
-        Page<VoucherDTO> vouchersPage = voucherService.findAll(VoucherCatalogFilter.empty(), pageable);
+        VoucherCatalogFilter orderedOnlyFilter = VoucherCatalogFilter.builder()
+                .status(VoucherStatus.REGISTERED)
+                .assignedToUser(true)
+                .build();
+        Page<VoucherDTO> vouchersPage = voucherService.findAll(orderedOnlyFilter, pageable);
 
         model.addAttribute("vouchersPage", vouchersPage);
         model.addAttribute("vouchers", vouchersPage.getContent());
