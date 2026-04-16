@@ -176,10 +176,9 @@ public class VoucherServiceImpl implements VoucherService {
         Voucher existing = findVoucher(id);
         Voucher updates = voucherMapper.toVoucher(voucherDTO);
         VoucherStatus previousStatus = existing.getStatus();
-        User previousUser = existing.getUser();
 
         updateVoucher(voucherDTO, updates, existing);
-        handleAdminReopenTransition(existing, updates, previousStatus, previousUser);
+        handleAdminReopenTransition(existing, updates, previousStatus);
 
         validateVoucherFields(existing, false);
         Voucher savedVoucher = voucherRepository.save(existing);
@@ -189,8 +188,7 @@ public class VoucherServiceImpl implements VoucherService {
     private void handleAdminReopenTransition(
             Voucher existing,
             Voucher updates,
-            VoucherStatus previousStatus,
-            User previousUser
+            VoucherStatus previousStatus
     ) {
         boolean reopenRequested = previousStatus == VoucherStatus.CANCELED
                 && updates.getStatus() == VoucherStatus.REGISTERED;
@@ -198,12 +196,6 @@ public class VoucherServiceImpl implements VoucherService {
             return;
         }
 
-        if (previousUser != null) {
-            BigDecimal refund = BigDecimal.valueOf(existing.getPrice());
-            BigDecimal currentBalance = previousUser.getBalance() == null ? BigDecimal.ZERO : previousUser.getBalance();
-            previousUser.setBalance(currentBalance.add(refund));
-            userRepository.save(previousUser);
-        }
         existing.setUser(null);
     }
 
@@ -287,7 +279,6 @@ public class VoucherServiceImpl implements VoucherService {
             BigDecimal refund = BigDecimal.valueOf(voucher.getPrice());
             BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
             user.setBalance(currentBalance.add(refund));
-            voucher.setUser(null);
             userRepository.save(user);
         }
 
