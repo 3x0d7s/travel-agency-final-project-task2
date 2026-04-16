@@ -21,12 +21,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -183,9 +184,13 @@ class VoucherServiceImplTest {
     void changeStatus_RegisteredToPaid_IsAllowed() {
         String voucherId = UUID.randomUUID().toString();
 
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
         Voucher voucher = new Voucher();
         voucher.setId(UUID.fromString(voucherId));
         voucher.setStatus(VoucherStatus.REGISTERED);
+        voucher.setUser(user);
 
         when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -200,11 +205,18 @@ class VoucherServiceImplTest {
     void changeStatus_RegisteredToCanceled_IsAllowed() {
         String voucherId = UUID.randomUUID().toString();
 
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setBalance(BigDecimal.valueOf(100.0));
+
         Voucher voucher = new Voucher();
         voucher.setId(UUID.fromString(voucherId));
         voucher.setStatus(VoucherStatus.REGISTERED);
+        voucher.setPrice(50.0);
+        voucher.setUser(user);
 
         when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(voucherMapper.toVoucherDTO(any(Voucher.class))).thenReturn(new VoucherDTO());
 
@@ -217,9 +229,13 @@ class VoucherServiceImplTest {
     void changeStatus_SameStatusForPaid_IsAllowed() {
         String voucherId = UUID.randomUUID().toString();
 
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
         Voucher voucher = new Voucher();
         voucher.setId(UUID.fromString(voucherId));
         voucher.setStatus(VoucherStatus.PAID);
+        voucher.setUser(user);
 
         when(voucherRepository.findById(UUID.fromString(voucherId))).thenReturn(Optional.of(voucher));
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -231,7 +247,7 @@ class VoucherServiceImplTest {
     }
 
     @Test
-    void changeStatus_CancelWithUser_RefundsBalanceAndUnsetsUser() {
+    void changeStatus_CancelWithUser_RefundsBalanceAndKeepsUserLink() {
         String voucherId = UUID.randomUUID().toString();
 
         User user = new User();
@@ -253,7 +269,8 @@ class VoucherServiceImplTest {
 
         assertEquals(VoucherStatus.CANCELED, voucher.getStatus());
         assertEquals(BigDecimal.valueOf(300.0), user.getBalance());
-        assertNull(voucher.getUser());
+        assertNotNull(voucher.getUser());
+        assertEquals(user.getId(), voucher.getUser().getId());
     }
 
     @Test
@@ -264,6 +281,8 @@ class VoucherServiceImplTest {
         dto.setTourType(TourType.ADVENTURE.name());
         dto.setTransferType(TransferType.PLANE.name());
         dto.setHotelType(HotelType.THREE_STARS.name());
+        dto.setArrivalDate(LocalDate.now().plusDays(5));
+        dto.setEvictionDate(LocalDate.now().plusDays(10));
 
         Voucher mapped = new Voucher();
         mapped.setTitle(dto.getTitle());
@@ -272,6 +291,8 @@ class VoucherServiceImplTest {
         mapped.setTransferType(TransferType.PLANE);
         mapped.setHotelType(HotelType.THREE_STARS);
         mapped.setStatus(null);
+        mapped.setArrivalDate(dto.getArrivalDate());
+        mapped.setEvictionDate(dto.getEvictionDate());
 
         Voucher saved = new Voucher();
         saved.setStatus(VoucherStatus.REGISTERED);
@@ -318,6 +339,8 @@ class VoucherServiceImplTest {
         dto.setHotelType(HotelType.THREE_STARS.name());
         dto.setStatus(VoucherStatus.REGISTERED.name());
         dto.setIsHot(null);
+        dto.setArrivalDate(LocalDate.now().plusDays(7));
+        dto.setEvictionDate(LocalDate.now().plusDays(12));
 
         Voucher mapped = new Voucher();
         mapped.setTitle(dto.getTitle());
@@ -326,6 +349,8 @@ class VoucherServiceImplTest {
         mapped.setTransferType(TransferType.PLANE);
         mapped.setHotelType(HotelType.THREE_STARS);
         mapped.setStatus(VoucherStatus.REGISTERED);
+        mapped.setArrivalDate(dto.getArrivalDate());
+        mapped.setEvictionDate(dto.getEvictionDate());
 
         when(voucherMapper.toVoucher(dto)).thenReturn(mapped);
         when(voucherRepository.save(any(Voucher.class))).thenAnswer(invocation -> invocation.getArgument(0));

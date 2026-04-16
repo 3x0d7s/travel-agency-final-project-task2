@@ -62,7 +62,7 @@ class AdminUserControllerWebTest {
         when(userService.findAll(any())).thenReturn(new PageImpl<>(List.of(user), PageRequest.of(0, 15), 1));
 
         Model model = new ExtendedModelMap();
-        String viewName = controller.users(0, 15, model);
+        String viewName = controller.users(0, 15, null, model);
 
         assertEquals("admin/users", viewName);
         assertTrue(model.containsAttribute("usersPage"));

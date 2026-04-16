@@ -18,9 +18,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -58,9 +58,10 @@ class ManagerVoucherControllerWebTest {
         voucher.setId("voucher-1");
         voucher.setTitle("Test voucher");
         voucher.setStatus(VoucherStatus.REGISTERED.name());
+        voucher.setUserId(UUID.randomUUID());
 
         Page<VoucherDTO> page = new PageImpl<>(List.of(voucher), PageRequest.of(0, 15), 1);
-        when(voucherService.findAll(isNull(), isNull(), isNull(), isNull(), any())).thenReturn(page);
+        when(voucherService.findAll(any(), any())).thenReturn(page);
 
         mockMvc.perform(get("/manager/vouchers").with(csrf()))
                 .andExpect(status().isOk())

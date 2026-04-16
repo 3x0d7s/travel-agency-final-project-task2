@@ -63,7 +63,7 @@ class VoucherRestControllerTest {
     @Test
     void findAll_Successfully() throws Exception {
         List<VoucherDTO> voucherDTOList = new ArrayList<>();
-        when(voucherService.findAll(any(), any(), any(), any(), any()))
+        when(voucherService.findAll(any(), any()))
                 .thenReturn(new PageImpl<>(voucherDTOList, PageRequest.of(0, 20), voucherDTOList.size()));
         MvcResult result = mockMvc.perform(get("/api/vouchers"))
                 .andExpect(status().isOk())
