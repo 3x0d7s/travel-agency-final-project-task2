@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
+import com.epam.finaltask.dto.voucher.VoucherCatalogFilter;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
 import com.epam.finaltask.model.TransferType;
@@ -46,7 +47,7 @@ public class AdminVoucherController {
                 safePage, safeSize,
                 Sort.by(Sort.Order.desc("isHot"), Sort.Order.asc("title"))
         );
-        Page<VoucherDTO> vouchersPage = voucherService.findAll(null, null, null, null, pageable);
+        Page<VoucherDTO> vouchersPage = voucherService.findAll(VoucherCatalogFilter.empty(), pageable);
 
         model.addAttribute("vouchersPage", vouchersPage);
         model.addAttribute("vouchers", vouchersPage.getContent());
