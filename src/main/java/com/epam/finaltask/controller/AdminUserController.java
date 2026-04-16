@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,6 +37,7 @@ public class AdminUserController {
     public String users(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size,
+            Authentication authentication,
             Model model) {
         int safePage = Math.max(page, MIN_PAGE);
         int safeSize = Math.min(Math.max(size, MIN_PAGE_SIZE), MAX_PAGE_SIZE);
@@ -54,6 +56,7 @@ public class AdminUserController {
         model.addAttribute("users", usersPage.getContent());
         model.addAttribute("roles", Role.values());
         model.addAttribute("userCanBeBlockedById", userCanBeBlockedById);
+        model.addAttribute("currentAdminUsername", currentUsername(authentication));
         model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", usersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
@@ -64,9 +67,14 @@ public class AdminUserController {
     public String changeUserStatus(
             @PathVariable String userId,
             @RequestParam boolean active,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
         try {
             UserDTO current = userService.getUserById(UUID.fromString(userId));
+            if (isSelfAction(authentication, current) && !active) {
+                redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.status.selfBlockDenied");
+                return "redirect:/admin/users";
+            }
             current.setActive(active);
             userService.changeAccountStatus(current);
             redirectAttributes.addFlashAttribute("successMessageKey", "admin.user.status.updated");
@@ -82,8 +90,14 @@ public class AdminUserController {
     public String changeUserRole(
             @PathVariable String userId,
             @RequestParam Role role,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
         try {
+            UserDTO current = userService.getUserById(UUID.fromString(userId));
+            if (isSelfAction(authentication, current) && !role.name().equals(current.getRole())) {
+                redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.role.selfChangeDenied");
+                return "redirect:/admin/users";
+            }
             userService.changeAccountRole(
                     UpdateUserRoleDTO.builder()
                             .id(userId)
@@ -95,5 +109,14 @@ public class AdminUserController {
             redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.role.failed");
         }
         return "redirect:/admin/users";
+    }
+
+    private boolean isSelfAction(Authentication authentication, UserDTO targetUser) {
+        return targetUser != null && targetUser.getUsername() != null
+                && targetUser.getUsername().equals(currentUsername(authentication));
+    }
+
+    private String currentUsername(Authentication authentication) {
+        return authentication == null ? null : authentication.getName();
     }
 }
