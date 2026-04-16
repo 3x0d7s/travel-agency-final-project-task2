@@ -1,6 +1,8 @@
 package com.epam.finaltask.controller;
 
+import com.epam.finaltask.dto.user.UpdateUserRoleDTO;
 import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.model.Role;
 import com.epam.finaltask.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -16,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,16 +36,24 @@ public class AdminUserController {
     public String users(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size,
-            Model model
-    ) {
+            Model model) {
         int safePage = Math.max(page, MIN_PAGE);
         int safeSize = Math.min(Math.max(size, MIN_PAGE_SIZE), MAX_PAGE_SIZE);
 
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Order.asc("username")));
         Page<UserDTO> usersPage = userService.findAll(pageable);
+        Map<String, Boolean> userCanBeBlockedById = usersPage.getContent()
+                .stream()
+                .collect(Collectors.toMap(
+                        UserDTO::getId,
+                        user -> !userService.hasPendingVouchers(UUID.fromString(user.getId())),
+                        (left, right) -> left
+                ));
 
         model.addAttribute("usersPage", usersPage);
         model.addAttribute("users", usersPage.getContent());
+        model.addAttribute("roles", Role.values());
+        model.addAttribute("userCanBeBlockedById", userCanBeBlockedById);
         model.addAttribute("currentPage", safePage);
         model.addAttribute("totalPages", usersPage.getTotalPages());
         model.addAttribute("pageSize", safeSize);
@@ -52,15 +64,35 @@ public class AdminUserController {
     public String changeUserStatus(
             @PathVariable String userId,
             @RequestParam boolean active,
-            RedirectAttributes redirectAttributes
-    ) {
+            RedirectAttributes redirectAttributes) {
         try {
             UserDTO current = userService.getUserById(UUID.fromString(userId));
             current.setActive(active);
             userService.changeAccountStatus(current);
             redirectAttributes.addFlashAttribute("successMessageKey", "admin.user.status.updated");
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.status.blockedByPending");
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.status.failed");
+        }
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/{userId}/role")
+    public String changeUserRole(
+            @PathVariable String userId,
+            @RequestParam Role role,
+            RedirectAttributes redirectAttributes) {
+        try {
+            userService.changeAccountRole(
+                    UpdateUserRoleDTO.builder()
+                            .id(userId)
+                            .role(role)
+                            .build()
+            );
+            redirectAttributes.addFlashAttribute("successMessageKey", "admin.user.role.updated");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessageKey", "admin.user.role.failed");
         }
         return "redirect:/admin/users";
     }
