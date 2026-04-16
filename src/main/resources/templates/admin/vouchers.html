@@ -17,76 +17,262 @@
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                    <tr>
-                        <th class="ps-4" th:text="#{admin.vouchers.table.title}">Title</th>
-                        <th th:text="#{admin.vouchers.table.price}">Price</th>
-                        <th th:text="#{admin.vouchers.table.dates}">Dates</th>
-                        <th th:text="#{admin.vouchers.table.type}">Type</th>
-                        <th th:text="#{admin.vouchers.table.status}">Status</th>
-                        <th th:text="#{admin.vouchers.table.hot}">Hot</th>
-                        <th th:text="#{admin.vouchers.table.actions}">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="voucher : ${vouchers}">
-                        <td class="ps-4 fw-semibold" th:text="${voucher.title}">Title</td>
-                        <td>
-                            <span class="fw-semibold" th:text="${'$' + voucher.price}">0</span>
-                        </td>
-                        <td>
-                            <span th:if="${voucher.arrivalDate != null}" class="d-flex align-items-center gap-1">
-                                <i class="bi bi-calendar-range text-muted small"></i>
-                                <span th:text="${#temporals.format(voucher.arrivalDate, 'dd.MM.yyyy')}"></span>
-                                &ndash;
-                                <span th:text="${#temporals.format(voucher.evictionDate, 'dd.MM.yyyy')}"></span>
-                            </span>
-                            <span class="text-muted" th:unless="${voucher.arrivalDate != null}">—</span>
-                        </td>
-                        <td th:text="${#messages.msg('tourType.' + voucher.tourType)}">TYPE</td>
-                        <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}">STATUS</td>
-                        <td>
-                            <span class="badge text-bg-warning d-inline-flex align-items-center gap-1"
-                                  th:if="${voucher.isHot}">
-                                <i class="bi bi-fire"></i>
-                                <span th:text="#{catalog.hot.yes}">HOT</span>
-                            </span>
-                            <span class="text-muted small" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>
-                        </td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <a th:href="@{'/admin/vouchers/' + ${voucher.id} + '/edit'}"
-                                   class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
-                                    <i class="bi bi-pencil"></i>
-                                    <span th:text="#{admin.vouchers.edit}">Edit</span>
-                                </a>
-                                <form th:action="@{'/admin/vouchers/' + ${voucher.id} + '/delete'}" method="post">
-                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                                    <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" type="submit">
-                                        <i class="bi bi-trash"></i>
-                                        <span th:text="#{admin.vouchers.delete}">Delete</span>
-                                    </button>
-                                </form>
+    <div class="row g-3">
+        <aside class="col-12 col-lg-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-muted text-uppercase small mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-funnel"></i>
+                        <span th:text="#{catalog.filters.find}">Filters</span>
+                    </h6>
+                    <form class="d-grid gap-3" th:action="@{/admin/vouchers}" method="get">
+                        <div>
+                            <label class="form-label small fw-semibold" for="keyword" th:text="#{catalog.filters.keyword}">Keyword</label>
+                            <input class="form-control form-control-sm"
+                                   id="keyword"
+                                   name="keyword"
+                                   type="text"
+                                   th:value="${selectedKeyword}"
+                                   th:placeholder="#{catalog.filters.keyword.placeholder}">
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="sort" th:text="#{catalog.filters.sort}">Sort</label>
+                            <select class="form-select form-select-sm" id="sort" name="sort">
+                                <option value="hot_desc_title_asc" th:selected="${selectedSort == 'hot_desc_title_asc'}" th:text="#{catalog.sort.hot}">Hot first</option>
+                                <option value="price_asc" th:selected="${selectedSort == 'price_asc'}" th:text="#{catalog.sort.priceAsc}">Price: low to high</option>
+                                <option value="price_desc" th:selected="${selectedSort == 'price_desc'}" th:text="#{catalog.sort.priceDesc}">Price: high to low</option>
+                                <option value="arrival_asc" th:selected="${selectedSort == 'arrival_asc'}" th:text="#{catalog.sort.arrivalAsc}">Arrival date: nearest first</option>
+                                <option value="arrival_desc" th:selected="${selectedSort == 'arrival_desc'}" th:text="#{catalog.sort.arrivalDesc}">Arrival date: latest first</option>
+                                <option value="title_asc" th:selected="${selectedSort == 'title_asc'}" th:text="#{catalog.sort.titleAsc}">Title: A-Z</option>
+                                <option value="title_desc" th:selected="${selectedSort == 'title_desc'}" th:text="#{catalog.sort.titleDesc}">Title: Z-A</option>
+                                <option value="status_asc" th:selected="${selectedSort == 'status_asc'}" th:text="#{catalog.sort.statusAsc}">Status</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="tourType" th:text="#{catalog.filters.tourType}">Tour type</label>
+                            <select class="form-select form-select-sm" id="tourType" name="tourType">
+                                <option value="" th:text="#{catalog.filters.any}">Any</option>
+                                <option th:each="type : ${tourTypes}"
+                                        th:value="${type}"
+                                        th:selected="${selectedTourType == type}"
+                                        th:text="${#messages.msg('tourType.' + type.name())}">
+                                    TYPE
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="transferType" th:text="#{catalog.filters.transferType}">Transfer type</label>
+                            <select class="form-select form-select-sm" id="transferType" name="transferType">
+                                <option value="" th:text="#{catalog.filters.any}">Any</option>
+                                <option th:each="type : ${transferTypes}"
+                                        th:value="${type}"
+                                        th:selected="${selectedTransferType == type}"
+                                        th:text="${#messages.msg('transferType.' + type.name())}">
+                                    TYPE
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="hotelType" th:text="#{catalog.filters.hotelType}">Hotel type</label>
+                            <select class="form-select form-select-sm" id="hotelType" name="hotelType">
+                                <option value="" th:text="#{catalog.filters.any}">Any</option>
+                                <option th:each="type : ${hotelTypes}"
+                                        th:value="${type}"
+                                        th:selected="${selectedHotelType == type}"
+                                        th:text="${#messages.msg('hotelType.' + type.name())}">
+                                    TYPE
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="status" th:text="#{catalog.filters.status}">Status</label>
+                            <select class="form-select form-select-sm" id="status" name="status">
+                                <option value="" th:text="#{catalog.filters.any}">Any</option>
+                                <option th:each="statusType : ${statusTypes}"
+                                        th:value="${statusType}"
+                                        th:selected="${selectedStatus == statusType}"
+                                        th:text="${#messages.msg('voucherStatus.' + statusType.name())}">
+                                    STATUS
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold" for="hot" th:text="#{catalog.filters.hot}">Hot voucher</label>
+                            <select class="form-select form-select-sm" id="hot" name="hot">
+                                <option value="" th:selected="${selectedHot == null}" th:text="#{catalog.filters.any}">Any</option>
+                                <option value="true" th:selected="${selectedHot != null and selectedHot}" th:text="#{catalog.filters.hotOnly}">Only hot</option>
+                                <option value="false" th:selected="${selectedHot != null and !selectedHot}" th:text="#{catalog.filters.notHotOnly}">Only regular</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="minPrice" th:text="#{catalog.filters.minPrice}">Min price</label>
+                                <input class="form-control form-control-sm" id="minPrice" name="minPrice" th:value="${selectedMinPrice}" type="number" min="0" step="0.01">
                             </div>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(vouchers)}">
-                        <td colspan="7" class="text-center text-muted py-5">
-                            <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem;"></i>
-                            <span th:text="#{admin.vouchers.empty}">No vouchers found.</span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="maxPrice" th:text="#{catalog.filters.maxPrice}">Max price</label>
+                                <input class="form-control form-control-sm" id="maxPrice" name="maxPrice" th:value="${selectedMaxPrice}" type="number" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="arrivalDateFrom" th:text="#{catalog.filters.arrivalFrom}">Arrival from</label>
+                                <input class="form-control form-control-sm" id="arrivalDateFrom" name="arrivalDateFrom" th:value="${selectedArrivalDateFrom}" type="date">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="arrivalDateTo" th:text="#{catalog.filters.arrivalTo}">Arrival to</label>
+                                <input class="form-control form-control-sm" id="arrivalDateTo" name="arrivalDateTo" th:value="${selectedArrivalDateTo}" type="date">
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="evictionDateFrom" th:text="#{catalog.filters.evictionFrom}">Eviction from</label>
+                                <input class="form-control form-control-sm" id="evictionDateFrom" name="evictionDateFrom" th:value="${selectedEvictionDateFrom}" type="date">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="evictionDateTo" th:text="#{catalog.filters.evictionTo}">Eviction to</label>
+                                <input class="form-control form-control-sm" id="evictionDateTo" name="evictionDateTo" th:value="${selectedEvictionDateTo}" type="date">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-sm d-flex align-items-center justify-content-center gap-1" type="submit">
+                            <i class="bi bi-search"></i>
+                            <span th:text="#{catalog.filters.find}">Find</span>
+                        </button>
+                        <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/vouchers}" th:text="#{catalog.filters.clear}">Reset</a>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-12 col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="ps-4" th:text="#{admin.vouchers.table.title}">Title</th>
+                                <th th:text="#{admin.vouchers.table.price}">Price</th>
+                                <th th:text="#{admin.vouchers.table.dates}">Dates</th>
+                                <th th:text="#{admin.vouchers.table.type}">Type</th>
+                                <th th:text="#{admin.vouchers.table.status}">Status</th>
+                                <th th:text="#{admin.vouchers.table.hot}">Hot</th>
+                                <th th:text="#{admin.vouchers.table.actions}">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="voucher : ${vouchers}">
+                                <td class="ps-4 fw-semibold" th:text="${voucher.title}">Title</td>
+                                <td>
+                                    <span class="fw-semibold" th:text="${'$' + voucher.price}">0</span>
+                                </td>
+                                <td>
+                                    <span th:if="${voucher.arrivalDate != null}" class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-calendar-range text-muted small"></i>
+                                        <span th:text="${#temporals.format(voucher.arrivalDate, 'dd.MM.yyyy')}"></span>
+                                        &ndash;
+                                        <span th:text="${#temporals.format(voucher.evictionDate, 'dd.MM.yyyy')}"></span>
+                                    </span>
+                                    <span class="text-muted" th:unless="${voucher.arrivalDate != null}">—</span>
+                                </td>
+                                <td th:text="${#messages.msg('tourType.' + voucher.tourType)}">TYPE</td>
+                                <td th:text="${#messages.msg('voucherStatus.' + voucher.status)}">STATUS</td>
+                                <td>
+                                    <span class="badge text-bg-warning d-inline-flex align-items-center gap-1"
+                                          th:if="${voucher.isHot}">
+                                        <i class="bi bi-fire"></i>
+                                        <span th:text="#{catalog.hot.yes}">HOT</span>
+                                    </span>
+                                    <span class="text-muted small" th:unless="${voucher.isHot}" th:text="#{catalog.hot.no}">No</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a th:href="@{'/admin/vouchers/' + ${voucher.id} + '/edit'}"
+                                           class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
+                                            <i class="bi bi-pencil"></i>
+                                            <span th:text="#{admin.vouchers.edit}">Edit</span>
+                                        </a>
+                                        <form th:action="@{'/admin/vouchers/' + ${voucher.id} + '/delete'}" method="post">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" type="submit">
+                                                <i class="bi bi-trash"></i>
+                                                <span th:text="#{admin.vouchers.delete}">Delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(vouchers)}">
+                                <td colspan="7" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem;"></i>
+                                    <span th:text="#{admin.vouchers.empty}">No vouchers found.</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4" th:if="${totalPages > 1}">
+                <nav th:attr="aria-label=#{pagination.aria}">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/vouchers(page=${currentPage - 1}, size=${pageSize},
+                                   keyword=${selectedKeyword}, tourType=${selectedTourType}, transferType=${selectedTransferType},
+                                   hotelType=${selectedHotelType}, status=${selectedStatus}, hot=${selectedHot},
+                                   minPrice=${selectedMinPrice}, maxPrice=${selectedMaxPrice},
+                                   arrivalDateFrom=${selectedArrivalDateFrom}, arrivalDateTo=${selectedArrivalDateTo},
+                                   evictionDateFrom=${selectedEvictionDateFrom}, evictionDateTo=${selectedEvictionDateTo},
+                                   sort=${selectedSort})}">
+                                <span th:text="#{pagination.prev}">&laquo; Prev</span>
+                            </a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:classappend="${i == currentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/admin/vouchers(page=${i}, size=${pageSize},
+                                   keyword=${selectedKeyword}, tourType=${selectedTourType}, transferType=${selectedTransferType},
+                                   hotelType=${selectedHotelType}, status=${selectedStatus}, hot=${selectedHot},
+                                   minPrice=${selectedMinPrice}, maxPrice=${selectedMaxPrice},
+                                   arrivalDateFrom=${selectedArrivalDateFrom}, arrivalDateTo=${selectedArrivalDateTo},
+                                   evictionDateFrom=${selectedEvictionDateFrom}, evictionDateTo=${selectedEvictionDateTo},
+                                   sort=${selectedSort})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/vouchers(page=${currentPage + 1}, size=${pageSize},
+                                   keyword=${selectedKeyword}, tourType=${selectedTourType}, transferType=${selectedTransferType},
+                                   hotelType=${selectedHotelType}, status=${selectedStatus}, hot=${selectedHot},
+                                   minPrice=${selectedMinPrice}, maxPrice=${selectedMaxPrice},
+                                   arrivalDateFrom=${selectedArrivalDateFrom}, arrivalDateTo=${selectedArrivalDateTo},
+                                   evictionDateFrom=${selectedEvictionDateFrom}, evictionDateTo=${selectedEvictionDateTo},
+                                   sort=${selectedSort})}">
+                                <span th:text="#{pagination.next}">Next &raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="text-center text-muted small">
+                        <span th:text="#{pagination.page}">Page</span> <span th:text="${currentPage + 1}">1</span>
+                        <span th:text="#{pagination.of}">of</span> <span th:text="${totalPages}">1</span>
+                        (<span th:text="${vouchersPage.totalElements}">0</span> <span th:text="#{pagination.total}">total</span>)
+                    </p>
+                </nav>
             </div>
         </div>
     </div>
-
-    <div class="mt-4" th:replace="~{fragments/pagination :: pager('/admin/vouchers', ${currentPage}, ${totalPages}, ${pageSize}, ${vouchersPage.totalElements}, ${null}, ${null}, ${null}, ${null})}"></div>
 </div>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>

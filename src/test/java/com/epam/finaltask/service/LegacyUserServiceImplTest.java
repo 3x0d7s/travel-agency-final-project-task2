@@ -5,6 +5,7 @@ import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.Role;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
+import com.epam.finaltask.repository.VoucherRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -31,11 +32,14 @@ class LegacyUserServiceImplTest {
     private UserMapper userMapper;
 
     @Mock
+    private VoucherRepository voucherRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Test
     void register_NullPayload_ReturnsNull() {
-        UserServiceImpl service = new UserServiceImpl(userRepository, userMapper, passwordEncoder);
+        UserServiceImpl service = new UserServiceImpl(userRepository, voucherRepository, userMapper, passwordEncoder);
 
         UserDTO result = service.register((UserDTO) null);
 
@@ -44,7 +48,7 @@ class LegacyUserServiceImplTest {
 
     @Test
     void register_NonNullPayload_DelegatesToUpdateAndMapsToLegacyDto() {
-        UserServiceImpl service = new UserServiceImpl(userRepository, userMapper, passwordEncoder);
+        UserServiceImpl service = new UserServiceImpl(userRepository, voucherRepository, userMapper, passwordEncoder);
         User existingUser = new User();
         existingUser.setUsername("legacy");
         when(userRepository.findUserByUsername("legacy")).thenReturn(Optional.of(existingUser));
@@ -71,7 +75,7 @@ class LegacyUserServiceImplTest {
 
     @Test
     void changeAccountStatus_UserNotFound_ThrowsException() {
-        UserServiceImpl service = new UserServiceImpl(userRepository, userMapper, passwordEncoder);
+        UserServiceImpl service = new UserServiceImpl(userRepository, voucherRepository, userMapper, passwordEncoder);
         String userId = UUID.randomUUID().toString();
         UserDTO input = new UserDTO();
         input.setId(userId);
@@ -83,7 +87,7 @@ class LegacyUserServiceImplTest {
 
     @Test
     void changeAccountStatus_UsesLegacyMapperForActiveFlag() {
-        UserServiceImpl service = new UserServiceImpl(userRepository, userMapper, passwordEncoder);
+        UserServiceImpl service = new UserServiceImpl(userRepository, voucherRepository, userMapper, passwordEncoder);
         String userId = UUID.randomUUID().toString();
 
         User persisted = new User();
@@ -116,7 +120,7 @@ class LegacyUserServiceImplTest {
 
     @Test
     void getUserById_MapsToLegacyDto() {
-        UserServiceImpl service = new UserServiceImpl(userRepository, userMapper, passwordEncoder);
+        UserServiceImpl service = new UserServiceImpl(userRepository, voucherRepository, userMapper, passwordEncoder);
         UUID id = UUID.randomUUID();
         User found = new User();
         found.setId(id);
