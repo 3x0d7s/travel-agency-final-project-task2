@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public String handleAccessDenied(AccessDeniedException ex, Model model, Locale locale) {
+        logger.debug("Handling access denied for MVC flow", ex);
+        return renderError(model, locale, "error.403.title", "error.403.message", "error/403");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public String handel(AccessDeniedException ex, Model model, Locale locale) {
         logger.debug("Handling access denied for MVC flow", ex);
         return renderError(model, locale, "error.403.title", "error.403.message", "error/403");
     }
