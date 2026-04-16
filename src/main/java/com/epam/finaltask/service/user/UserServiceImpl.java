@@ -5,11 +5,14 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import com.epam.finaltask.dto.user.CreateUserDTO;
+import com.epam.finaltask.dto.user.UpdateUserRoleDTO;
 import com.epam.finaltask.dto.user.UserDTO;
 import com.epam.finaltask.exception.CreateUserException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
+import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.UserRepository;
+import com.epam.finaltask.repository.VoucherRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,14 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Service
 public class UserServiceImpl implements UserService {
-	private static final Pattern PASSWORD_POLICY =
-			Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s])(?!.*\\s).{8,100}$");
-	private static final Pattern EMAIL_FORMAT =
-			Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-	private static final Pattern PHONE_FORMAT =
-			Pattern.compile("^\\+?[0-9\\-()\\s]{7,20}$");
+	private static final Pattern PASSWORD_POLICY = Pattern
+			.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s])(?!.*\\s).{8,100}$");
+	private static final Pattern EMAIL_FORMAT = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+	private static final Pattern PHONE_FORMAT = Pattern.compile("^\\+?[0-9\\-()\\s]{7,20}$");
 
 	private final UserRepository userRepository;
+	private final VoucherRepository voucherRepository;
 	private final UserMapper userMapper;
 	private final PasswordEncoder passwordEncoder;
 
@@ -68,8 +70,7 @@ public class UserServiceImpl implements UserService {
 		}
 		if (!PASSWORD_POLICY.matcher(createUser.getPassword()).matches()) {
 			throw new CreateUserException(
-					"Password must be 8-100 chars and include upper/lower case letters, number, special character, and no spaces."
-			);
+					"Password must be 8-100 chars and include upper/lower case letters, number, special character, and no spaces.");
 		}
 
 		if (userRepository.existsByUsername(createUser.getUsername())) {
@@ -127,7 +128,25 @@ public class UserServiceImpl implements UserService {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
 
+		boolean isBlockingAction = user.isActive() && !userDTO.isActive();
+		if (isBlockingAction && hasPendingVouchers(userId)) {
+			throw new IllegalStateException("User has pending vouchers and cannot be blocked.");
+		}
+
 		user.setActive(userDTO.isActive());
+		User saved = userRepository.save(user);
+		return userMapper.toUserDTO(saved);
+	}
+
+	@Transactional
+	@Override
+	@PreAuthorize("hasRole('ADMIN')")
+	public UserDTO changeAccountRole(UpdateUserRoleDTO userDTO) {
+		UUID userId = UUID.fromString(userDTO.getId());
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
+
+		user.setRole(userDTO.getRole());
 		User saved = userRepository.save(user);
 		return userMapper.toUserDTO(saved);
 	}
@@ -145,6 +164,11 @@ public class UserServiceImpl implements UserService {
 	public Page<UserDTO> findAll(Pageable pageable) {
 		return userRepository.findAll(pageable)
 				.map(userMapper::toUserDTO);
+	}
+
+	@Override
+	public boolean hasPendingVouchers(UUID userId) {
+		return voucherRepository.existsByUserIdAndStatus(userId, VoucherStatus.REGISTERED);
 	}
 
 }

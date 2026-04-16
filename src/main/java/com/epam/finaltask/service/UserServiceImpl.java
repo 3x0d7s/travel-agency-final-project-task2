@@ -4,8 +4,8 @@ import com.epam.finaltask.dto.UserDTO;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
+import com.epam.finaltask.repository.VoucherRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
@@ -18,10 +18,11 @@ public class UserServiceImpl extends com.epam.finaltask.service.user.UserService
 
     public UserServiceImpl(
             UserRepository userRepository,
+            VoucherRepository voucherRepository,
             UserMapper userMapper,
             PasswordEncoder passwordEncoder
     ) {
-        super(userRepository, userMapper, passwordEncoder);
+        super(userRepository, voucherRepository, userMapper, passwordEncoder);
         this.legacyUserRepository = userRepository;
         this.legacyUserMapper = userMapper;
     }
