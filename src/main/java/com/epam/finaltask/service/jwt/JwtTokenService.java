@@ -16,4 +16,6 @@ public interface JwtTokenService {
     boolean validateToken(String token);
 
     boolean validateRefreshToken(String token);
+
+    int getAccessTokenLifetimeSeconds();
 }

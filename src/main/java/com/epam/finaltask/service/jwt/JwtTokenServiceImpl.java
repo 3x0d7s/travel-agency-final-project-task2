@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @Service
@@ -66,6 +67,10 @@ public class JwtTokenServiceImpl implements JwtTokenService {
 
     public boolean validateRefreshToken(String token) {
         return validateTokenByType(token, REFRESH_TOKEN_TYPE);
+    }
+
+    public int getAccessTokenLifetimeSeconds() {
+        return Math.toIntExact(TimeUnit.MILLISECONDS.toSeconds(jwtProperties.getExpiration()));
     }
 
     private boolean validateTokenByType(String token, String expectedTokenType) {

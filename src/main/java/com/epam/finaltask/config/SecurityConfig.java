@@ -16,11 +16,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.core.annotation.Order;
 
 @Configuration
@@ -28,9 +25,6 @@ import org.springframework.core.annotation.Order;
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
-    private static final int JWT_COOKIE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
-    private static final int MAX_CONCURRENT_WEB_SESSIONS = 2;
-
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AuthenticationProvider authenticationProvider;
     private final JwtTokenService jwtTokenService;
@@ -71,11 +65,7 @@ public class SecurityConfig {
                 .headers(headers -> headers
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                                .invalidSessionUrl("/auth/sign-in?sessionInvalid")
-                                .maximumSessions(MAX_CONCURRENT_WEB_SESSIONS)
-                                .maxSessionsPreventsLogin(false)
-                                .expiredUrl("/auth/sign-in?sessionExpired"))
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
@@ -116,11 +106,6 @@ public class SecurityConfig {
                             try {
                                 Authentication localAuthentication =
                                         googleOAuth2Service.authenticateFromOAuth2Principal(authentication);
-                                SecurityContextHolder.getContext().setAuthentication(localAuthentication);
-                                request.getSession(true).setAttribute(
-                                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                                        SecurityContextHolder.getContext()
-                                );
                                 handleWebLoginSuccess(request.isSecure(), response, localAuthentication);
                             } catch (RuntimeException ex) {
                                 response.sendRedirect("/auth/sign-in?oauth2error");
@@ -130,16 +115,11 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutUrl("/auth/logout")
                         .logoutSuccessUrl("/auth/sign-in?logout")
-                        .deleteCookies("JSESSIONID", "jwt")
-                        .invalidateHttpSession(true)
+                        .deleteCookies("jwt")
+                        .invalidateHttpSession(false)
                         .clearAuthentication(true))
                 .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
                 .build();
-    }
-
-    @Bean
-    HttpSessionEventPublisher httpSessionEventPublisher() {
-        return new HttpSessionEventPublisher();
     }
 
     private void handleWebLoginSuccess(boolean secureRequest, jakarta.servlet.http.HttpServletResponse response,
@@ -149,7 +129,7 @@ public class SecurityConfig {
         jwtCookie.setHttpOnly(true);
         jwtCookie.setPath("/");
         jwtCookie.setSecure(secureRequest);
-        jwtCookie.setMaxAge(JWT_COOKIE_MAX_AGE_SECONDS);
+        jwtCookie.setMaxAge(jwtTokenService.getAccessTokenLifetimeSeconds());
         response.addCookie(jwtCookie);
         response.sendRedirect(resolveWebSuccessTarget(authentication));
     }
