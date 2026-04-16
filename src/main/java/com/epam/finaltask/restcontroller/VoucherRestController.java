@@ -1,6 +1,7 @@
 package com.epam.finaltask.restcontroller;
 
 import com.epam.finaltask.dto.voucher.VoucherDTO;
+import com.epam.finaltask.dto.voucher.VoucherCatalogFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -43,10 +44,7 @@ public class VoucherRestController {
             return ResponseEntity.ok(ApiResponse.ok("Vouchers loaded successfully", legacyVoucherService.findAll()));
         }
         Page<VoucherDTO> result = voucherService.findAll(
-                null,
-                null,
-                null,
-                null,
+                VoucherCatalogFilter.empty(),
                 PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100))
         );
         return ResponseEntity.ok(ApiResponse.ok("Vouchers loaded successfully", result.getContent()));
@@ -61,7 +59,7 @@ public class VoucherRestController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Object>> create(@RequestBody VoucherDTO voucherDTO) {
+    public ResponseEntity<ApiResponse<VoucherDTO>> create(@RequestBody VoucherDTO voucherDTO) {
         if (legacyVoucherService != null) {
             com.epam.finaltask.dto.VoucherDTO createdLegacy = legacyVoucherService.create(toLegacy(voucherDTO));
             return ResponseEntity.status(HttpStatus.CREATED)
