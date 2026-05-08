@@ -1,16 +1,20 @@
 package com.epam.finaltask.service.order;
 
+import com.epam.finaltask.dto.order.OrderDTO;
+import com.epam.finaltask.mapper.OrderMapper;
 import com.epam.finaltask.model.Order;
 import com.epam.finaltask.model.OrderStatus;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.Voucher;
 import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.OrderRepository;
+import com.epam.finaltask.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +22,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final OrderMapper orderMapper;
 
     @Override
     @Transactional
@@ -62,5 +68,16 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     public Optional<Order> findByVoucherId(UUID voucherId) {
         return orderRepository.findByVoucherId(voucherId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderDTO> findOrdersByUsername(String username) {
+        User user = userRepository.findUserByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found by username: " + username));
+        return orderRepository.findAllByUserIdOrderByCreatedAtDesc(user.getId())
+                .stream()
+                .map(orderMapper::toDto)
+                .toList();
     }
 }
