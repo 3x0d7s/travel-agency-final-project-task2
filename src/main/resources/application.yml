@@ -38,3 +38,10 @@ application:
 logging:
   pattern:
     level: "%5p [req:%X{requestId:-}]"
+
+travel:
+  dsl:
+    enabled: true
+    rules-path: classpath:rules/travel-rules.dsl
+    execution-logging:
+      enabled: true
