@@ -22,6 +22,7 @@ import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.VoucherRepository;
 import com.epam.finaltask.repository.VoucherSpecification;
+import com.epam.finaltask.service.order.OrderService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 public class VoucherServiceImpl implements VoucherService {
     private final VoucherRepository voucherRepository;
     private final UserRepository userRepository;
+    private final OrderService orderService;
     private final VoucherMapper voucherMapper;
 
     private Voucher findVoucher(String voucherId) {
@@ -150,6 +152,9 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucher.getUser() != null) {
             throw new IllegalStateException("Voucher is already ordered by another user.");
         }
+        if (orderService.findByVoucherId(voucher.getId()).isPresent()) {
+            throw new IllegalStateException("Order already exists for this voucher.");
+        }
         ensureRegisteredVoucher(voucher);
 
         BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
@@ -163,6 +168,7 @@ public class VoucherServiceImpl implements VoucherService {
 
         userRepository.save(user);
         Voucher savedVoucher = voucherRepository.save(voucher);
+        orderService.createPlacedOrder(user, savedVoucher, voucherPrice);
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
@@ -182,6 +188,14 @@ public class VoucherServiceImpl implements VoucherService {
 
         validateVoucherFields(existing, false);
         Voucher savedVoucher = voucherRepository.save(existing);
+        if (savedVoucher.getUser() != null && orderService.findByVoucherId(savedVoucher.getId()).isEmpty()) {
+            orderService.createPlacedOrder(
+                    savedVoucher.getUser(),
+                    savedVoucher,
+                    BigDecimal.valueOf(savedVoucher.getPrice())
+            );
+        }
+        orderService.syncStatusWithVoucher(savedVoucher, savedVoucher.getStatus());
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
@@ -197,6 +211,7 @@ public class VoucherServiceImpl implements VoucherService {
         }
 
         existing.setUser(null);
+        orderService.deleteByVoucherId(existing.getId());
     }
 
     private void updateVoucher(VoucherDTO voucherDTO, Voucher updates, Voucher existing) {
@@ -241,6 +256,7 @@ public class VoucherServiceImpl implements VoucherService {
     @PreAuthorize("hasRole('ADMIN')")
     public void delete(String voucherId) {
         Voucher voucher = findVoucher(voucherId);
+        orderService.deleteByVoucherId(voucher.getId());
         voucherRepository.delete(voucher);
     }
 
@@ -284,6 +300,7 @@ public class VoucherServiceImpl implements VoucherService {
 
         voucher.setStatus(status);
         Voucher savedVoucher = voucherRepository.save(voucher);
+        orderService.syncStatusWithVoucher(savedVoucher, status);
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
