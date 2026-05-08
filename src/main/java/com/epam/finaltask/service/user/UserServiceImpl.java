@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 import com.epam.finaltask.dto.user.CreateUserDTO;
 import com.epam.finaltask.dto.user.UpdateUserRoleDTO;
 import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.dsl.event.UserAccountStatusChangedEvent;
 import com.epam.finaltask.exception.CreateUserException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
@@ -14,6 +15,7 @@ import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.VoucherRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,6 +35,7 @@ public class UserServiceImpl implements UserService {
 	private final VoucherRepository voucherRepository;
 	private final UserMapper userMapper;
 	private final PasswordEncoder passwordEncoder;
+	private final ApplicationEventPublisher eventPublisher;
 
 	@Transactional
 	@Override
@@ -127,6 +130,7 @@ public class UserServiceImpl implements UserService {
 		UUID userId = UUID.fromString(userDTO.getId());
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new IllegalArgumentException("User not found by id: " + userDTO.getId()));
+		boolean previousActive = user.isActive();
 
 		boolean isBlockingAction = user.isActive() && !userDTO.isActive();
 		if (isBlockingAction && hasPendingVouchers(userId)) {
@@ -135,6 +139,9 @@ public class UserServiceImpl implements UserService {
 
 		user.setActive(userDTO.isActive());
 		User saved = userRepository.save(user);
+		if (eventPublisher != null) {
+			eventPublisher.publishEvent(UserAccountStatusChangedEvent.of(saved.getId(), previousActive, saved.isActive()));
+		}
 		return userMapper.toUserDTO(saved);
 	}
 

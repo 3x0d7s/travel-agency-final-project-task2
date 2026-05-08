@@ -5,6 +5,8 @@ import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.VoucherRepository;
+import org.springframework.context.ApplicationEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.UUID;
@@ -22,7 +24,33 @@ public class UserServiceImpl extends com.epam.finaltask.service.user.UserService
             UserMapper userMapper,
             PasswordEncoder passwordEncoder
     ) {
-        super(userRepository, voucherRepository, userMapper, passwordEncoder);
+        this(
+                userRepository,
+                voucherRepository,
+                userMapper,
+                passwordEncoder,
+                new ApplicationEventPublisher() {
+                    @Override
+                    public void publishEvent(ApplicationEvent event) {
+                        // no-op for legacy compatibility tests that instantiate this alias directly
+                    }
+
+                    @Override
+                    public void publishEvent(Object event) {
+                        // no-op for legacy compatibility tests that instantiate this alias directly
+                    }
+                }
+        );
+    }
+
+    public UserServiceImpl(
+            UserRepository userRepository,
+            VoucherRepository voucherRepository,
+            UserMapper userMapper,
+            PasswordEncoder passwordEncoder,
+            ApplicationEventPublisher eventPublisher
+    ) {
+        super(userRepository, voucherRepository, userMapper, passwordEncoder, eventPublisher);
         this.legacyUserRepository = userRepository;
         this.legacyUserMapper = userMapper;
     }

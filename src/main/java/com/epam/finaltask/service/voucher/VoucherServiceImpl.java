@@ -8,12 +8,15 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.epam.finaltask.dto.voucher.VoucherCatalogFilter;
 import com.epam.finaltask.dto.voucher.VoucherDTO;
+import com.epam.finaltask.dsl.event.VoucherOrderedEvent;
+import com.epam.finaltask.dsl.event.VoucherStatusChangedEvent;
 import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.User;
@@ -33,6 +36,7 @@ public class VoucherServiceImpl implements VoucherService {
     private final UserRepository userRepository;
     private final OrderService orderService;
     private final VoucherMapper voucherMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     private Voucher findVoucher(String voucherId) {
         return voucherRepository.findById(UUID.fromString(voucherId))
@@ -152,7 +156,7 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucher.getUser() != null) {
             throw new IllegalStateException("Voucher is already ordered by another user.");
         }
-        if (orderService.findByVoucherId(voucher.getId()).isPresent()) {
+        if (orderService != null && orderService.findByVoucherId(voucher.getId()).isPresent()) {
             throw new IllegalStateException("Order already exists for this voucher.");
         }
         ensureRegisteredVoucher(voucher);
@@ -168,7 +172,12 @@ public class VoucherServiceImpl implements VoucherService {
 
         userRepository.save(user);
         Voucher savedVoucher = voucherRepository.save(voucher);
-        orderService.createPlacedOrder(user, savedVoucher, voucherPrice);
+        if (orderService != null) {
+            orderService.createPlacedOrder(user, savedVoucher, voucherPrice);
+        }
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(VoucherOrderedEvent.of(savedVoucher.getId(), user.getId(), voucherPrice));
+        }
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
@@ -188,14 +197,16 @@ public class VoucherServiceImpl implements VoucherService {
 
         validateVoucherFields(existing, false);
         Voucher savedVoucher = voucherRepository.save(existing);
-        if (savedVoucher.getUser() != null && orderService.findByVoucherId(savedVoucher.getId()).isEmpty()) {
+        if (orderService != null && savedVoucher.getUser() != null && orderService.findByVoucherId(savedVoucher.getId()).isEmpty()) {
             orderService.createPlacedOrder(
                     savedVoucher.getUser(),
                     savedVoucher,
                     BigDecimal.valueOf(savedVoucher.getPrice())
             );
         }
-        orderService.syncStatusWithVoucher(savedVoucher, savedVoucher.getStatus());
+        if (orderService != null) {
+            orderService.syncStatusWithVoucher(savedVoucher, savedVoucher.getStatus());
+        }
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
@@ -211,7 +222,9 @@ public class VoucherServiceImpl implements VoucherService {
         }
 
         existing.setUser(null);
-        orderService.deleteByVoucherId(existing.getId());
+        if (orderService != null) {
+            orderService.deleteByVoucherId(existing.getId());
+        }
     }
 
     private void updateVoucher(VoucherDTO voucherDTO, Voucher updates, Voucher existing) {
@@ -256,7 +269,9 @@ public class VoucherServiceImpl implements VoucherService {
     @PreAuthorize("hasRole('ADMIN')")
     public void delete(String voucherId) {
         Voucher voucher = findVoucher(voucherId);
-        orderService.deleteByVoucherId(voucher.getId());
+        if (orderService != null) {
+            orderService.deleteByVoucherId(voucher.getId());
+        }
         voucherRepository.delete(voucher);
     }
 
@@ -279,6 +294,7 @@ public class VoucherServiceImpl implements VoucherService {
     public VoucherDTO changeStatus(String id, VoucherStatus status) {
         Voucher voucher = findVoucher(id);
         VoucherStatus currentStatus = voucher.getStatus();
+        BigDecimal refundAmount = null;
         boolean validTransition = currentStatus == VoucherStatus.REGISTERED
                 && (status == VoucherStatus.PAID || status == VoucherStatus.CANCELED);
         if (!validTransition && status != currentStatus) {
@@ -296,11 +312,25 @@ public class VoucherServiceImpl implements VoucherService {
             BigDecimal currentBalance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
             user.setBalance(currentBalance.add(refund));
             userRepository.save(user);
+            refundAmount = refund;
         }
 
         voucher.setStatus(status);
         Voucher savedVoucher = voucherRepository.save(voucher);
-        orderService.syncStatusWithVoucher(savedVoucher, status);
+        if (orderService != null) {
+            orderService.syncStatusWithVoucher(savedVoucher, status);
+        }
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(
+                    VoucherStatusChangedEvent.of(
+                            savedVoucher.getId(),
+                            savedVoucher.getUser() == null ? null : savedVoucher.getUser().getId(),
+                            currentStatus,
+                            status,
+                            refundAmount
+                    )
+            );
+        }
         return voucherMapper.toVoucherDTO(savedVoucher);
     }
 
