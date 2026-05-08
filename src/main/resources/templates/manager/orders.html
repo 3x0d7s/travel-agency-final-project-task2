@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head('Manager Orders')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-4">
+    <div th:replace="~{fragments/page-header :: pageHeader(
+        'Manager: Order Queue',
+        'Review placed orders and confirm or cancel them.',
+        @{/manager/dashboard},
+        'Back to dashboard',
+        null, null, null)}">
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Order #</th>
+                        <th>User</th>
+                        <th>Voucher</th>
+                        <th>Total</th>
+                        <th>Placed At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td class="ps-4 fw-semibold" th:text="${order.orderNumber}">ORD-0001</td>
+                        <td>
+                            <span class="fw-semibold" th:text="${order.username}">user</span>
+                        </td>
+                        <td th:text="${order.voucherTitle}">Voucher Title</td>
+                        <td th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+                        <td th:text="${order.placedAt != null ? #temporals.format(order.placedAt, 'dd.MM.yyyy HH:mm') : '—'}">—</td>
+                        <td>
+                            <span class="badge text-bg-warning" th:if="${order.status == 'PLACED'}">PLACED</span>
+                            <span class="badge text-bg-success" th:if="${order.status == 'CONFIRMED'}">CONFIRMED</span>
+                            <span class="badge text-bg-danger" th:if="${order.status == 'CANCELED'}">CANCELED</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2" th:if="${order.status == 'PLACED'}">
+                                <form th:action="@{'/manager/orders/' + ${order.id} + '/confirm'}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button class="btn btn-sm btn-outline-success d-flex align-items-center gap-1" type="submit">
+                                        <i class="bi bi-check-circle"></i>
+                                        <span>Confirm</span>
+                                    </button>
+                                </form>
+                                <form th:action="@{'/manager/orders/' + ${order.id} + '/cancel'}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" type="submit">
+                                        <i class="bi bi-x-circle"></i>
+                                        <span>Cancel</span>
+                                    </button>
+                                </form>
+                            </div>
+                            <span class="text-muted small" th:unless="${order.status == 'PLACED'}">No actions available</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(orders)}">
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem;"></i>
+                            <span>No orders in queue.</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -2,6 +2,7 @@ package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.user.UpdateUserProfileDTO;
 import com.epam.finaltask.dto.user.UserDTO;
+import com.epam.finaltask.service.order.OrderService;
 import com.epam.finaltask.service.user.UserService;
 import com.epam.finaltask.service.voucher.VoucherService;
 import jakarta.validation.Valid;
@@ -22,6 +23,7 @@ import java.util.Collections;
 public class DashboardController {
     private final UserService userService;
     private final VoucherService voucherService;
+    private final OrderService orderService;
 
     @GetMapping("/user/dashboard")
     public String userDashboard(Authentication authentication, Model model) {
@@ -72,8 +74,10 @@ public class DashboardController {
 
         if (user.getId() == null) {
             model.addAttribute("vouchers", Collections.emptyList());
+            model.addAttribute("orders", Collections.emptyList());
         } else {
             model.addAttribute("vouchers", voucherService.findAllByUserId(user.getId()));
+            model.addAttribute("orders", orderService.findOrdersByUsername(username));
         }
 
         if (!model.containsAttribute("profileForm")) {
